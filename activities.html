@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activities — APMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .page-wrap { padding:24px; display:flex; flex-direction:column; gap:20px; }
+
+        /* ── Progress strip ── */
+        .progress-strip { background:linear-gradient(135deg,#1a237e,#3949ab); border-radius:14px; padding:16px 24px; display:flex; align-items:center; gap:20px; }
+        .ps-label { color:rgba(255,255,255,0.8); font-size:12px; font-weight:500; white-space:nowrap; }
+        .ps-bar-wrap { flex:1; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden; }
+        .ps-bar-fill { height:100%; border-radius:3px; background:#c9a84c; transition:width 0.6s ease; }
+        .ps-num { color:white; font-size:16px; font-weight:700; white-space:nowrap; }
+        .ps-num span { font-size:11px; font-weight:400; opacity:0.6; }
+
+        /* ── Toolbar ── */
+        .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+        .search-wrap { position:relative; flex:1; min-width:200px; }
+        .search-wrap i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#bbb; font-size:13px; }
+        .search-wrap input { width:100%; padding:10px 12px 10px 36px; border:1.5px solid #eee; border-radius:10px; font-family:'Poppins',sans-serif; font-size:13px; outline:none; background:white; box-sizing:border-box; color:#333; }
+        .search-wrap input:focus { border-color:#1a237e; }
+        .tb-select { padding:10px 14px; border:1.5px solid #eee; border-radius:10px; font-family:'Poppins',sans-serif; font-size:13px; outline:none; background:white; color:#444; cursor:pointer; }
+        .tb-count { font-size:12px; color:#bbb; white-space:nowrap; }
+
+        /* ── Grid ── */
+        .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+
+        /* ── Card ── */
+        .card { background:white; border-radius:18px; overflow:hidden; box-shadow:0 2px 12px rgba(0,0,0,0.07); transition:transform 0.22s,box-shadow 0.22s; display:flex; flex-direction:column; }
+        .card:hover { transform:translateY(-5px); box-shadow:0 12px 32px rgba(26,35,126,0.13); }
+        .card.is-registered { box-shadow:0 2px 12px rgba(0,0,0,0.07), inset 0 0 0 2px #c8e6c9; }
+
+        /* ── Card image ── */
+        .card-img-wrap { position:relative; height:190px; overflow:hidden; cursor:pointer; }
+        .card-img-wrap img { width:100%; height:100%; object-fit:cover; display:block; transition:transform 0.3s ease; }
+        .card-img-wrap:hover img { transform:scale(1.04); }
+        .card-img-placeholder { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+        .card-img-placeholder .ph-icon { font-size:32px; opacity:0.35; }
+
+        /* Hover overlay for images */
+        .img-overlay { position:absolute; inset:0; background:rgba(0,0,0,0); display:flex; align-items:center; justify-content:center; transition:background 0.2s; }
+        .img-overlay i { color:white; font-size:22px; opacity:0; transform:scale(0.8); transition:all 0.2s; }
+        .card-img-wrap:hover .img-overlay { background:rgba(0,0,0,0.28); }
+        .card-img-wrap:hover .img-overlay i { opacity:1; transform:scale(1); }
+
+        /* ── Ribbon ── */
+        .reg-ribbon { position:absolute; top:14px; right:-26px; background:#2e7d32; color:white; font-size:9px; font-weight:700; padding:5px 34px; transform:rotate(35deg); letter-spacing:0.07em; z-index:2; }
+
+        /* ── Overlaid badges on image ── */
+        .pts-badge-img { position:absolute; bottom:12px; left:12px; background:rgba(0,0,0,0.55); color:white; font-size:12px; font-weight:700; padding:4px 10px; border-radius:8px; backdrop-filter:blur(4px); z-index:2; }
+        .status-img { position:absolute; top:12px; left:12px; font-size:10px; font-weight:700; padding:3px 9px; border-radius:20px; z-index:2; display:flex; align-items:center; gap:4px; }
+        .status-img::before { content:''; width:5px; height:5px; border-radius:50%; }
+        .si-open { background:rgba(46,125,50,0.9); color:white; }
+        .si-open::before { background:white; }
+        .si-upcoming { background:rgba(245,127,23,0.9); color:white; }
+        .si-upcoming::before { background:white; }
+        .si-closed { background:rgba(198,40,40,0.9); color:white; }
+        .si-closed::before { background:white; }
+
+        /* ── Card body ── */
+        .card-body { padding:16px 18px 12px; flex:1; display:flex; flex-direction:column; gap:10px; }
+        .card-title { font-size:15px; font-weight:600; color:#1a237e; margin:0; line-height:1.35; }
+        .cat-tag { display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:600; }
+        .c-workshop { background:#e8eaf6; color:#3949ab; }
+        .c-technical { background:#e3f2fd; color:#1565c0; }
+        .c-nss { background:#e8f5e9; color:#2e7d32; }
+        .c-sports { background:#fff3e0; color:#e65100; }
+        .c-leadership { background:#f3e5f5; color:#6a1b9a; }
+        .c-default { background:#eceff1; color:#546e7a; }
+        .card-meta { display:flex; flex-direction:column; gap:4px; }
+        .meta-row { display:flex; align-items:center; gap:6px; font-size:12px; color:#888; }
+        .meta-row i { font-size:11px; color:#ccc; width:12px; text-align:center; }
+        .card-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+
+        /* ── Deadline + goal ── */
+        .dl-pill { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:20px; font-size:11px; font-weight:600; }
+        .dl-safe { background:#e8f5e9; color:#2e7d32; }
+        .dl-warn { background:#fff8e1; color:#f57f17; }
+        .dl-urgent { background:#ffebee; color:#c62828; animation:pulse 1.5s ease infinite; }
+        .dl-closed { background:#f5f5f5; color:#aaa; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.55} }
+        .goal-chip { font-size:11px; font-weight:500; padding:3px 9px; border-radius:7px; display:inline-flex; align-items:center; gap:4px; }
+        .goal-normal { background:#f0f4ff; color:#5c6bc0; }
+        .goal-done { background:#e8f5e9; color:#2e7d32; }
+
+        /* ── Card footer ── */
+        .card-footer { padding:0 18px 16px; }
+        .reg-btn { width:100%; padding:11px; border:none; border-radius:11px; font-family:'Poppins',sans-serif; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px; transition:all 0.2s; }
+        .reg-btn.open { background:#1a237e; color:white; }
+        .reg-btn.open:hover { background:#283593; transform:translateY(-1px); box-shadow:0 4px 14px rgba(26,35,126,0.3); }
+        .reg-btn.registered { background:#f1f8f1; color:#2e7d32; cursor:default; border:1.5px solid #c8e6c9; }
+        .reg-btn.closed { background:#f5f5f5; color:#bbb; cursor:not-allowed; }
+
+        /* ── Lightbox ── */
+        .lightbox { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:99999; justify-content:center; align-items:center; backdrop-filter:blur(6px); padding:20px; }
+        .lightbox.open { display:flex; }
+        .lightbox img { max-width:90vw; max-height:88vh; border-radius:12px; object-fit:contain; box-shadow:0 20px 60px rgba(0,0,0,0.5); animation:lbIn 0.22s ease; }
+        @keyframes lbIn { from{transform:scale(0.92);opacity:0} to{transform:scale(1);opacity:1} }
+        .lightbox-close { position:fixed; top:20px; right:24px; color:white; font-size:22px; cursor:pointer; background:rgba(255,255,255,0.12); border:none; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background 0.15s; font-family:'Poppins',sans-serif; }
+        .lightbox-close:hover { background:rgba(255,255,255,0.22); }
+        .lightbox-caption { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,0.75); font-size:13px; font-family:'Poppins',sans-serif; text-align:center; font-weight:500; }
+
+        /* ── Empty ── */
+        .empty { grid-column:1/-1; text-align:center; padding:64px 20px; background:white; border-radius:18px; }
+        .empty i { font-size:44px; color:#e8eaf6; display:block; margin-bottom:14px; }
+        .empty h3 { font-size:15px; color:#bbb; font-weight:500; margin:0 0 6px; }
+        .empty p { font-size:12px; color:#ddd; margin:0; }
+
+        /* ── Toast ── */
+        .toast-wrap { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+        .toast { background:white; border-radius:12px; padding:12px 16px; box-shadow:0 4px 20px rgba(0,0,0,0.14); display:flex; align-items:center; gap:10px; font-family:'Poppins',sans-serif; font-size:13px; min-width:240px; animation:tin 0.3s ease; position:relative; overflow:hidden; }
+        .toast.hiding { animation:tout 0.3s ease forwards; }
+        @keyframes tin { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+        @keyframes tout { from{transform:translateY(0);opacity:1} to{transform:translateY(16px);opacity:0} }
+        .toast-ic { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+        .toast.ok .toast-ic { background:#e8f5e9; color:#2e7d32; }
+        .toast.err .toast-ic { background:#fdecea; color:#c62828; }
+        .toast-txt { flex:1; font-weight:500; color:#333; }
+        .toast-bar { position:absolute; bottom:0; left:0; height:3px; animation:tbar 3s linear forwards; }
+        .toast.ok .toast-bar { background:#4caf50; }
+        .toast.err .toast-bar { background:#f44336; }
+        @keyframes tbar { from{width:100%} to{width:0%} }
+
+        /* ── Dark mode ── */
+        body.dark .search-wrap input,
+        body.dark .tb-select { background:#252540 !important; color:#e0e0e0 !important; border-color:#3d3d5c !important; }
+        body.dark .card { background:#1e1e30 !important; }
+        body.dark .card-title { color:#7986cb !important; }
+        body.dark .meta-row { color:#666 !important; }
+        body.dark .goal-normal { background:#1e2a4a !important; color:#7986cb !important; }
+        body.dark .reg-btn.registered { background:#1a2e1a !important; color:#81c784 !important; border-color:#2e4a2e !important; }
+        body.dark .reg-btn.closed { background:#2d2d44 !important; color:#555 !important; }
+        body.dark .empty { background:#1e1e30 !important; }
+        body.dark .toast { background:#1e1e30 !important; }
+        body.dark .toast-txt { color:#e0e0e0 !important; }
+        body.dark .tb-count { color:#666 !important; }
+    </style>
+</head>
+<body>
+<div class="spinner-overlay" id="spinner"><div class="spinner"></div></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- Lightbox modal -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" src="" alt="" onclick="event.stopPropagation()">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo"><h2>APMS</h2></div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a></li>
+            <li><a href="activities.html" class="active"><i class="fa-solid fa-calendar-days"></i> Activities</a></li>
+            <li><a href="upload.html"><i class="fa-solid fa-file-arrow-up"></i> Certificates</a></li>
+            <li><a href="notifications.html"><i class="fa-solid fa-bell"></i> Notifications</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li><a href="help.html"><i class="fa-solid fa-circle-question"></i> Help & Support</a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button id="darkToggle" class="sidebar-dark-btn">
+                <i class="fa-solid fa-moon" id="darkIcon"></i>
+                <span id="darkLabel">Dark Mode</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h1>Available Activities</h1>
+            <div class="user-info"><p id="welcomeMsg">Welcome</p></div>
+        </header>
+
+        <div class="page-wrap">
+            <div class="progress-strip">
+                <span class="ps-label"><i class="fa-solid fa-bolt" style="color:#c9a84c;margin-right:5px;"></i>Your Progress</span>
+                <div class="ps-bar-wrap"><div class="ps-bar-fill" id="psFill" style="width:0%"></div></div>
+                <span class="ps-num" id="psNum">— <span>/ 100 pts</span></span>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search activities...">
+                </div>
+                <select class="tb-select" id="catFilter"><option value="">All Categories</option></select>
+                <select class="tb-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="Open">Open</option>
+                    <option value="Upcoming">Upcoming</option>
+                    <option value="Closed">Closed</option>
+                </select>
+                <select class="tb-select" id="sortFilter">
+                    <option value="">Default</option>
+                    <option value="pts_hi">Points: High → Low</option>
+                    <option value="pts_lo">Points: Low → High</option>
+                    <option value="date">Date: Soonest</option>
+                    <option value="deadline">Deadline: Urgent</option>
+                </select>
+                <span class="tb-count" id="tbCount"></span>
+            </div>
+
+            <div class="grid" id="grid">
+                <div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><h3>Loading...</h3></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+const token = localStorage.getItem('token');
+const user  = JSON.parse(localStorage.getItem('user'));
+if (!token || !user) window.location.href = 'login.html';
+document.getElementById('welcomeMsg').textContent = `Welcome, ${user.s_name}`;
+
+const API = 'http://localhost:4000';
+const H   = { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}` };
+let all = [], regIds = [], myPts = 0;
+
+// Dark mode
+const dt=document.getElementById('darkToggle'),di=document.getElementById('darkIcon'),dl=document.getElementById('darkLabel');
+if(localStorage.getItem('darkMode')==='true'){document.body.classList.add('dark');di.className='fa-solid fa-sun';dl.textContent='Light Mode';}
+dt.addEventListener('click',()=>{document.body.classList.toggle('dark');const d=document.body.classList.contains('dark');localStorage.setItem('darkMode',d);di.className=d?'fa-solid fa-sun':'fa-solid fa-moon';dl.textContent=d?'Light Mode':'Dark Mode';});
+
+// Lightbox
+function openLightbox(src, caption) {
+    event.stopPropagation();
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxCaption').textContent = caption;
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeLightbox(); });
+window.openLightbox = openLightbox;
+window.closeLightbox = closeLightbox;
+
+// Toast
+function toast(msg,type='ok'){
+    const ic=type==='ok'?'fa-circle-check':'fa-circle-xmark';
+    const t=document.createElement('div');t.className=`toast ${type}`;
+    t.innerHTML=`<div class="toast-ic"><i class="fa-solid ${ic}"></i></div><div class="toast-txt">${msg}</div><div class="toast-bar"></div>`;
+    document.getElementById('toastWrap').appendChild(t);
+    setTimeout(()=>{t.classList.add('hiding');setTimeout(()=>t.remove(),300);},3200);
+}
+
+function catStyle(name){
+    const n=(name||'').toLowerCase();
+    if(n.includes('workshop')) return {tag:'c-workshop',bg:'#3949ab',grad:'135deg,#e8eaf6,#c5cae9'};
+    if(n.includes('technical')||n.includes('hack')||n.includes('innov')) return {tag:'c-technical',bg:'#1565c0',grad:'135deg,#e3f2fd,#bbdefb'};
+    if(n.includes('nss')||n.includes('social')||n.includes('communit')||n.includes('blood')) return {tag:'c-nss',bg:'#2e7d32',grad:'135deg,#e8f5e9,#c8e6c9'};
+    if(n.includes('sport')||n.includes('cricket')||n.includes('wellness')||n.includes('arts')) return {tag:'c-sports',bg:'#e65100',grad:'135deg,#fff3e0,#ffe0b2'};
+    if(n.includes('leader')||n.includes('profess')||n.includes('nptel')||n.includes('course')) return {tag:'c-leadership',bg:'#6a1b9a',grad:'135deg,#f3e5f5,#e1bee7'};
+    return {tag:'c-default',bg:'#546e7a',grad:'135deg,#eceff1,#cfd8dc'};
+}
+
+function dlPill(a){
+    const d=a.registration_deadline?new Date(a.registration_deadline):new Date(a.end_date);
+    const days=Math.ceil((d-new Date())/86400000);
+    if(days<0)  return `<span class="dl-pill dl-closed"><i class="fa-solid fa-ban"></i> Closed</span>`;
+    if(days===0)return `<span class="dl-pill dl-urgent"><i class="fa-solid fa-fire"></i> Last day!</span>`;
+    if(days<=3) return `<span class="dl-pill dl-urgent"><i class="fa-solid fa-fire"></i> ${days}d left</span>`;
+    if(days<=7) return `<span class="dl-pill dl-warn"><i class="fa-solid fa-clock"></i> ${days}d left</span>`;
+    return `<span class="dl-pill dl-safe"><i class="fa-solid fa-check"></i> ${days}d left</span>`;
+}
+
+function goalChip(pts){
+    const n=myPts+pts;
+    if(myPts>=100) return `<span class="goal-chip goal-done"><i class="fa-solid fa-trophy"></i> Goal complete</span>`;
+    if(n>=100)     return `<span class="goal-chip goal-done"><i class="fa-solid fa-star"></i> Completes goal!</span>`;
+    return `<span class="goal-chip goal-normal"><i class="fa-solid fa-bullseye"></i> → ${n}/100</span>`;
+}
+
+function render(list){
+    const grid=document.getElementById('grid');
+    document.getElementById('tbCount').textContent=`${list.length} activit${list.length!==1?'ies':'y'}`;
+    if(!list.length){grid.innerHTML=`<div class="empty"><i class="fa-solid fa-calendar-xmark"></i><h3>No activities found</h3><p>Try adjusting your filters</p></div>`;return;}
+
+    grid.innerHTML=list.map(a=>{
+        const cat=a.ActivityCategory?.category_name||'General';
+        const {tag,bg,grad}=catStyle(cat);
+        const isReg=regIds.includes(a.id);
+        const status=a.status||'Open';
+        const siCls=status==='Open'?'si-open':status==='Upcoming'?'si-upcoming':'si-closed';
+        const isClosed=status==='Closed'||(a.registration_deadline&&new Date(a.registration_deadline)<new Date());
+        const date=a.activity_date?new Date(a.activity_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'TBD';
+        const imgSrc=`${API}${a.banner_image}`;
+        const safeName=a.activity_name.replace(/'/g,"\\'");
+
+        const imgArea=a.banner_image
+            ?`<div class="card-img-wrap" onclick="openLightbox('${imgSrc}','${safeName}')">
+                <img src="${imgSrc}" alt="${a.activity_name}" onerror="this.parentElement.querySelector('.img-overlay').remove();this.style.display='none';this.insertAdjacentHTML('afterend','<div class=\\'card-img-placeholder\\' style=\\'background:linear-gradient(${grad});height:190px;\\'><span class=\\'ph-icon\\'>📅</span></div>')">
+                <div class="img-overlay"><i class="fa-solid fa-magnifying-glass-plus"></i></div>
+                <span class="status-img ${siCls}">${status}</span>
+                <span class="pts-badge-img">+${a.points} pts</span>
+                ${isReg?'<div class="reg-ribbon">REGISTERED</div>':''}
+               </div>`
+            :`<div class="card-img-wrap" style="cursor:default;">
+                <div class="card-img-placeholder" style="background:linear-gradient(${grad});height:190px;"><span class="ph-icon">📅</span></div>
+                <span class="status-img ${siCls}">${status}</span>
+                <span class="pts-badge-img">+${a.points} pts</span>
+                ${isReg?'<div class="reg-ribbon">REGISTERED</div>':''}
+               </div>`;
+
+        let btn;
+        if(isReg)         btn=`<button class="reg-btn registered" disabled><i class="fa-solid fa-circle-check"></i> Registered</button>`;
+        else if(isClosed) btn=`<button class="reg-btn closed" disabled><i class="fa-solid fa-lock"></i> Registration Closed</button>`;
+        else if(status==='Upcoming') btn=`<button class="reg-btn closed" disabled><i class="fa-solid fa-clock"></i> Registration Not Open Yet</button>`;
+        else              btn=`<button class="reg-btn open" onclick="register(${a.id},this)"><i class="fa-solid fa-plus"></i> Register Now</button>`;
+
+        return `
+        <div class="card${isReg?' is-registered':''}">
+            ${imgArea}
+            <div class="card-body">
+                <h3 class="card-title">${a.activity_name}</h3>
+                <span class="cat-tag ${tag}">${cat}</span>
+                <div class="card-meta">
+                    <div class="meta-row"><i class="fa-regular fa-calendar"></i>${date}</div>
+                    ${a.venue?`<div class="meta-row"><i class="fa-solid fa-location-dot"></i>${a.venue}</div>`:''}
+                </div>
+                <div class="card-bottom">
+                    ${dlPill(a)}
+                    ${goalChip(a.points)}
+                </div>
+            </div>
+            <div class="card-footer">${btn}</div>
+        </div>`;
+    }).join('');
+}
+
+function getFiltered(){
+    const q=document.getElementById('searchInput').value.toLowerCase();
+    const cf=document.getElementById('catFilter').value;
+    const sf=document.getElementById('statusFilter').value;
+    const so=document.getElementById('sortFilter').value;
+    let list=all.filter(a=>{
+        const mq=!q||a.activity_name.toLowerCase().includes(q)||(a.description||'').toLowerCase().includes(q);
+        const mc=!cf||(a.ActivityCategory?.category_name===cf);
+        const ms=!sf||(a.status||'Open')===sf;
+        return mq&&mc&&ms;
+    });
+    if(so==='pts_hi') list.sort((a,b)=>b.points-a.points);
+    if(so==='pts_lo') list.sort((a,b)=>a.points-b.points);
+    if(so==='date')   list.sort((a,b)=>new Date(a.activity_date||'9999')-new Date(b.activity_date||'9999'));
+    if(so==='deadline') list.sort((a,b)=>new Date(a.registration_deadline||a.end_date||'9999')-new Date(b.registration_deadline||b.end_date||'9999'));
+    return list;
+}
+
+['searchInput','catFilter','statusFilter','sortFilter'].forEach(id=>{
+    document.getElementById(id).addEventListener(id==='searchInput'?'input':'change',()=>render(getFiltered()));
+});
+
+async function register(id,btn){
+    btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>';btn.disabled=true;
+    try{
+        const res=await fetch(`${API}/api/participations`,{method:'POST',headers:H,body:JSON.stringify({student_id:user.id,activity_id:id,participation_date:new Date().toISOString()})});
+        const data=await res.json();
+        if(!res.ok){toast(data.message||'Registration failed','err');btn.innerHTML='<i class="fa-solid fa-plus"></i> Register Now';btn.disabled=false;return;}
+        regIds.push(id);
+        toast('Registered successfully! 🎉','ok');
+        const card=btn.closest('.card');
+        card.classList.add('is-registered');
+        if(!card.querySelector('.reg-ribbon')){const r=document.createElement('div');r.className='reg-ribbon';r.textContent='REGISTERED';card.querySelector('.card-img-wrap').appendChild(r);}
+        btn.className='reg-btn registered';btn.innerHTML='<i class="fa-solid fa-circle-check"></i> Registered';btn.disabled=true;
+    }catch(e){toast('Could not connect to server.','err');btn.innerHTML='<i class="fa-solid fa-plus"></i> Register Now';btn.disabled=false;}
+}
+window.register=register;
+
+async function load(){
+    document.getElementById('spinner').style.display='flex';
+    try{
+        const [aRes,cRes,pRes,ptRes]=await Promise.all([
+            fetch(`${API}/api/activities`,{headers:H}),
+            fetch(`${API}/api/categories`,{headers:H}),
+            fetch(`${API}/api/participations`,{headers:H}),
+            fetch(`${API}/api/students/${user.id}/points`,{headers:H})
+        ]);
+        all=await aRes.json();
+        const cats=await cRes.json();
+        const parts=await pRes.json();
+        const ptData=await ptRes.json();
+
+        myPts=ptData.total_points??0;
+        const pct=Math.min((myPts/100)*100,100);
+        document.getElementById('psFill').style.width=pct+'%';
+        document.getElementById('psNum').innerHTML=`${myPts} <span>/ 100 pts</span>`;
+        regIds=parts.filter(p=>p.student_id===user.id).map(p=>p.activity_id);
+
+        const cs=document.getElementById('catFilter');
+        cats.forEach(c=>{cs.innerHTML+=`<option value="${c.category_name}">${c.category_name}</option>`;});
+
+        render(all);
+
+        try{
+            const nRes=await fetch(`${API}/api/notifications`,{headers:H});
+            const ns=await nRes.json();
+            const u=ns.filter(n=>!n.is_read).length;
+            const bell=document.querySelector('a[href="notifications.html"]');
+            if(bell&&u>0)bell.innerHTML=`<i class="fa-solid fa-bell"></i> Notifications <span style="background:#f39c12;color:white;border-radius:50%;padding:2px 7px;font-size:11px;margin-left:6px;">${u}</span>`;
+        }catch(e){}
+    }catch(e){console.error(e);}
+    document.getElementById('spinner').style.display='none';
+}
+load();
+</script>
+<script src="js/chatbot.js"></script>
+</body>
+</html>

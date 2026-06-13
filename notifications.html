@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .notifications-container { padding: 20px; }
+        .notification-item {
+            background: white;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid #1a237e;
+            transition: all 0.2s;
+            gap: 12px;
+        }
+        .notification-item.unread { border-left-color: #f39c12; background: #fffdf5; }
+        .notification-item.read { border-left-color: #ccc; opacity: 0.7; }
+        body.dark .notification-item { background: #1e1e30; }
+        body.dark .notification-item.unread { background: #252530; }
+        .notification-message { font-size: 14px; color: #333; }
+        body.dark .notification-message { color: #e0e0e0; }
+        .notification-date { font-size: 12px; color: #999; margin-top: 4px; }
+        .notif-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .mark-read-btn {
+            background: #1a237e;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Poppins', sans-serif;
+            white-space: nowrap;
+        }
+        .mark-read-btn:hover { background: #283593; }
+        .delete-notif-btn {
+            background: transparent;
+            color: #ccc;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .delete-notif-btn:hover { color: #e74c3c; background: #ffebee; }
+        .topbar-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .mark-all-btn {
+            background: transparent;
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+        }
+        .mark-all-btn:hover { background: #e74c3c; color: white; }
+        .empty-msg { text-align: center; color: #999; margin-top: 60px; font-size: 15px; }
+        .badge {
+            background: #f39c12;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 11px;
+            margin-left: 6px;
+        }
+        .read-section-header {
+            font-size: 13px;
+            color: #999;
+            font-weight: 500;
+            margin: 20px 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .read-section-header:hover { color: #666; }
+        .read-section { display: none; }
+        .read-section.visible { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="spinner-overlay" id="spinner">
+    <div class="spinner"></div>
+</div>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="logo"><h2>APMS</h2></div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a></li>
+            <li><a href="activities.html"><i class="fa-solid fa-calendar-days"></i> Activities</a></li>
+            <li><a href="upload.html"><i class="fa-solid fa-file-arrow-up"></i> Certificates</a></li>
+            <li><a href="notifications.html" class="active"><i class="fa-solid fa-bell"></i> Notifications <span class="badge" id="unreadBadge" style="display:none"></span></a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li><a href="help.html"><i class="fa-solid fa-circle-question"></i> Help & Support</a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button id="darkToggle" class="sidebar-dark-btn">
+                <i class="fa-solid fa-moon" id="darkIcon"></i>
+                <span id="darkLabel">Dark Mode</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <h1>Notifications</h1>
+            <div class="user-info">
+                <p id="welcomeMsg">Welcome</p>
+            </div>
+        </header>
+
+        <div class="notifications-container">
+            <div class="topbar-actions">
+                <div class="topbar-left">
+                    <p id="unreadCount" style="font-size:14px; color:#666;"></p>
+                </div>
+                <button class="mark-all-btn" id="markAllBtn">✓ Mark All as Read</button>
+            </div>
+
+            <div id="unreadList"></div>
+
+            <div id="readToggle" style="display:none;">
+                <div class="read-section-header" id="readToggleBtn" onclick="toggleRead()">
+                    <i class="fa-solid fa-chevron-right" id="readChevron"></i>
+                    <span id="readToggleLabel">Show read notifications</span>
+                </div>
+                <div class="read-section" id="readSection"></div>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user'));
+
+    if (!token || !user) {
+        window.location.href = 'login.html';
+    }
+
+    document.getElementById('welcomeMsg').textContent = `Welcome, ${user.s_name}`;
+
+    const API = 'http://localhost:4000';
+    const authHeaders = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+
+    let notifications = [];
+    let readVisible = false;
+
+    async function loadNotifications() {
+        document.getElementById('spinner').style.display = 'flex';
+        try {
+            const res = await fetch(`${API}/api/notifications`, { headers: authHeaders });
+            notifications = await res.json();
+            renderNotifications();
+            document.getElementById('spinner').style.display = 'none';
+        } catch (err) {
+            console.error('Failed to load notifications:', err);
+            document.getElementById('spinner').style.display = 'none';
+        }
+    }
+
+    function renderNotifications() {
+        const unread = notifications.filter(n => !n.is_read);
+        const read = notifications.filter(n => n.is_read);
+
+        const badge = document.getElementById('unreadBadge');
+        if (unread.length > 0) {
+            badge.style.display = 'inline';
+            badge.textContent = unread.length;
+        } else {
+            badge.style.display = 'none';
+        }
+
+        document.getElementById('unreadCount').textContent =
+            unread.length > 0
+                ? `🔔 ${unread.length} unread notification${unread.length !== 1 ? 's' : ''}`
+                : '✅ All caught up!';
+
+        // Render unread
+        const unreadList = document.getElementById('unreadList');
+        if (unread.length === 0) {
+            unreadList.innerHTML = '<p class="empty-msg" style="margin-top:20px;">No new notifications 🎉</p>';
+        } else {
+            unreadList.innerHTML = '';
+            unread.forEach(n => {
+                const date = new Date(n.createdAt).toLocaleDateString('en-IN', {
+                    day: 'numeric', month: 'short', year: 'numeric'
+                });
+                const icon = getIcon(n.type);
+                unreadList.innerHTML += `
+                    <div class="notification-item unread" id="notif-${n.id}">
+                        <div style="flex:1;">
+                            <p class="notification-message">${icon} ${n.message}</p>
+                            <p class="notification-date">${date} · ${n.type}</p>
+                        </div>
+                        <div class="notif-actions">
+                            <button class="mark-read-btn" onclick="markRead(${n.id})">Mark as Read</button>
+                            <button class="delete-notif-btn" onclick="deleteNotif(${n.id})" title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Render read section
+        const readSection = document.getElementById('readSection');
+        const readToggle = document.getElementById('readToggle');
+        const readToggleLabel = document.getElementById('readToggleLabel');
+
+        if (read.length > 0) {
+            readToggle.style.display = 'block';
+            readToggleLabel.textContent = readVisible
+                ? `Hide read notifications (${read.length})`
+                : `Show read notifications (${read.length})`;
+
+            readSection.innerHTML = '';
+            read.forEach(n => {
+                const date = new Date(n.createdAt).toLocaleDateString('en-IN', {
+                    day: 'numeric', month: 'short', year: 'numeric'
+                });
+                const icon = getIcon(n.type);
+                readSection.innerHTML += `
+                    <div class="notification-item read" id="notif-${n.id}">
+                        <div style="flex:1;">
+                            <p class="notification-message">${icon} ${n.message}</p>
+                            <p class="notification-date">${date} · ${n.type}</p>
+                        </div>
+                        <div class="notif-actions">
+                            <button class="delete-notif-btn" onclick="deleteNotif(${n.id})" title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (readVisible) {
+                readSection.classList.add('visible');
+                document.getElementById('readChevron').style.transform = 'rotate(90deg)';
+            } else {
+                readSection.classList.remove('visible');
+                document.getElementById('readChevron').style.transform = 'rotate(0deg)';
+            }
+        } else {
+            readToggle.style.display = 'none';
+        }
+    }
+
+    function getIcon(type) {
+        const icons = {
+            'approval': '✅',
+            'rejection': '❌',
+            'submission': '📤',
+            'new_activity': '🎯',
+            'general': '🔔'
+        };
+        return icons[type] ?? '🔔';
+    }
+
+    function toggleRead() {
+        readVisible = !readVisible;
+        const readSection = document.getElementById('readSection');
+        const readToggleLabel = document.getElementById('readToggleLabel');
+        const chevron = document.getElementById('readChevron');
+        const read = notifications.filter(n => n.is_read);
+
+        if (readVisible) {
+            readSection.classList.add('visible');
+            chevron.style.transform = 'rotate(90deg)';
+            readToggleLabel.textContent = `Hide read notifications (${read.length})`;
+        } else {
+            readSection.classList.remove('visible');
+            chevron.style.transform = 'rotate(0deg)';
+            readToggleLabel.textContent = `Show read notifications (${read.length})`;
+        }
+    }
+
+    async function markRead(id) {
+        try {
+            await fetch(`${API}/api/notifications/${id}/read`, {
+                method: 'PUT',
+                headers: authHeaders
+            });
+            loadNotifications();
+        } catch (err) {
+            console.error('Failed to mark as read:', err);
+        }
+    }
+
+    async function deleteNotif(id) {
+        try {
+            await fetch(`${API}/api/notifications/${id}`, {
+                method: 'DELETE',
+                headers: authHeaders
+            });
+            // Remove from local array and re-render without full reload
+            notifications = notifications.filter(n => n.id !== id);
+            renderNotifications();
+        } catch (err) {
+            console.error('Failed to delete notification:', err);
+        }
+    }
+
+    document.getElementById('markAllBtn').addEventListener('click', async () => {
+        try {
+            await fetch(`${API}/api/notifications/read/all`, {
+                method: 'PUT',
+                headers: authHeaders
+            });
+            loadNotifications();
+        } catch (err) {
+            console.error('Failed to mark all as read:', err);
+        }
+    });
+
+    // Dark mode
+    const darkToggle = document.getElementById('darkToggle');
+    const darkIcon = document.getElementById('darkIcon');
+    const darkLabel = document.getElementById('darkLabel');
+
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark');
+        darkIcon.className = 'fa-solid fa-sun';
+        darkLabel.textContent = 'Light Mode';
+    }
+    darkToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('darkMode', isDark);
+        darkIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        darkLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    });
+
+    loadNotifications();
+</script>
+<script src="js/chatbot.js"></script>
+</body>
+</html>

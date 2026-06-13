@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificates — APMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        /* ── Page layout ── */
+        .main-content { background: #f4f6fb; min-height: 100vh; }
+        .page-body { padding: 28px 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+
+        /* ── Upload card ── */
+        .upload-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 4px 24px rgba(26,35,126,0.07);
+            position: relative;
+            overflow: hidden;
+        }
+        .upload-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #1a237e, #5c6bc0, #7986cb);
+            border-radius: 20px 20px 0 0;
+        }
+        .upload-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a237e;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .upload-card-title i {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #1a237e, #5c6bc0);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 14px;
+        }
+
+        /* ── Form fields ── */
+        .field-group { margin-bottom: 20px; }
+        .field-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .field-select, .field-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e8eaf6;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            color: #333;
+            background: #fafbff;
+            outline: none;
+            transition: all 0.2s;
+            appearance: none;
+        }
+        .field-select:focus, .field-input:focus {
+            border-color: #5c6bc0;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(92,107,192,0.1);
+        }
+        .select-wrap { position: relative; }
+        .select-wrap::after {
+            content: '\f107';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: #9fa8da;
+            pointer-events: none;
+        }
+
+        /* ── Drop zone ── */
+        .drop-zone {
+            border: 2px dashed #c5cae9;
+            border-radius: 14px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            background: #f8f9ff;
+            position: relative;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #5c6bc0;
+            background: #eeeffd;
+        }
+        .drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .drop-icon {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, #e8eaf6, #c5cae9);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 20px;
+            color: #5c6bc0;
+            transition: transform 0.2s;
+        }
+        .drop-zone:hover .drop-icon { transform: translateY(-3px); }
+        .drop-title { font-size: 14px; font-weight: 600; color: #3949ab; margin-bottom: 4px; }
+        .drop-sub { font-size: 12px; color: #9fa8da; }
+        .file-chosen {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        .file-chosen.visible { display: flex; }
+        .file-chosen i { font-size: 16px; }
+
+        /* ── Submit button ── */
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1a237e, #3949ab);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+        }
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #283593, #5c6bc0);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(26,35,126,0.3);
+        }
+        .submit-btn:active { transform: translateY(0); }
+        .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        /* ── Upload message ── */
+        .upload-msg {
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: none;
+        }
+        .upload-msg.success { display: block; background: #e8f5e9; color: #2e7d32; }
+        .upload-msg.error   { display: block; background: #fdecea; color: #c62828; }
+
+        /* ── Right panel header ── */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a237e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .panel-title i {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #f57f17, #ffa726);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 14px;
+        }
+        .cert-count {
+            font-size: 12px;
+            font-weight: 600;
+            color: #9fa8da;
+            background: #f0f2fb;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        /* ── Certificate cards ── */
+        .cert-card {
+            background: white;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-left: 4px solid #e8eaf6;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .cert-card:hover { transform: translateX(4px); box-shadow: 0 4px 20px rgba(0,0,0,0.09); }
+        .cert-card.approved { border-left-color: #43a047; }
+        .cert-card.rejected { border-left-color: #e53935; }
+        .cert-card.pending  { border-left-color: #fb8c00; }
+
+        .cert-thumb-wrap {
+            width: 52px; height: 52px;
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1.5px solid #e8eaf6;
+            background: #f4f6fb;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .cert-thumb-wrap img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .cert-thumb-wrap img:hover { transform: scale(1.08); }
+        .cert-thumb-wrap .pdf-icon { font-size: 22px; color: #e53935; }
+
+        .cert-meta { flex: 1; min-width: 0; }
+        .cert-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a237e;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-transform: capitalize;
+        }
+        .cert-date { font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 5px; }
+
+        .cert-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+        .pts-badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-pill.approved { background: #e8f5e9; color: #2e7d32; }
+        .status-pill.rejected { background: #fdecea; color: #c62828; }
+        .status-pill.pending  { background: #fff8e1; color: #f57f17; }
+
+        .view-btn {
+            width: 34px; height: 34px;
+            border-radius: 9px;
+            border: none;
+            background: #e8eaf6;
+            color: #3949ab;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+        .view-btn:hover { background: #3949ab; color: white; }
+
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            background: white;
+            border-radius: 16px;
+        }
+        .empty-icon {
+            width: 72px; height: 72px;
+            background: linear-gradient(135deg, #e8eaf6, #c5cae9);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 28px;
+            color: #9fa8da;
+        }
+        .empty-state h3 { font-size: 15px; color: #bbb; font-weight: 500; margin-bottom: 6px; }
+        .empty-state p  { font-size: 12px; color: #ddd; }
+
+        /* ── Certificate lightbox ── */
+        .cert-modal {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 99999;
+            justify-content: center; align-items: center;
+            flex-direction: column; gap: 16px;
+            backdrop-filter: blur(8px);
+        }
+        .cert-modal.open { display: flex; }
+        .cert-modal img {
+            max-width: 88vw; max-height: 80vh;
+            border-radius: 14px;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+            animation: modalPop 0.25s ease;
+        }
+        @keyframes modalPop { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+        .modal-close {
+            position: fixed; top: 20px; right: 24px;
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white; font-size: 18px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.25); }
+        .modal-label { color: rgba(255,255,255,0.7); font-size: 13px; font-family: 'Poppins', sans-serif; }
+        .modal-dl {
+            background: white; color: #1a237e;
+            border: none; padding: 9px 22px;
+            border-radius: 10px; cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px; font-weight: 600;
+            text-decoration: none;
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+        .modal-dl:hover { background: #e8f0fe; }
+
+        /* ── Spinner ── */
+        .spinner-overlay { display:none; position:fixed; inset:0; background:rgba(255,255,255,0.7); z-index:9999; justify-content:center; align-items:center; }
+        .spinner { width:40px; height:40px; border:4px solid #e8eaf6; border-top-color:#3949ab; border-radius:50%; animation:spin 0.8s linear infinite; }
+        @keyframes spin { to{transform:rotate(360deg)} }
+
+        /* ── Sidebar dark btn ── */
+        .sidebar-bottom { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.1); margin-top:auto; }
+        .sidebar-dark-btn { width:100%; background:rgba(255,255,255,0.08); color:white; border:none; padding:10px 16px; border-radius:10px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:13px; display:flex; align-items:center; gap:10px; transition:background 0.2s; }
+        .sidebar-dark-btn:hover { background:rgba(255,255,255,0.15); }
+
+        /* ── Dark mode ── */
+        body.dark .main-content { background: #12122a; }
+        body.dark .upload-card,
+        body.dark .cert-card,
+        body.dark .empty-state { background: #1e1e35 !important; }
+        body.dark .upload-card-title,
+        body.dark .panel-title,
+        body.dark .cert-name { color: #9fa8da !important; }
+        body.dark .field-select,
+        body.dark .field-input { background: #252545; border-color: #3d3d60; color: #e0e0e0; }
+        body.dark .field-select:focus,
+        body.dark .field-input:focus { background: #2a2a50; border-color: #7986cb; }
+        body.dark .drop-zone { background: #1a1a32; border-color: #3d3d60; }
+        body.dark .drop-zone:hover { background: #22224a; border-color: #7986cb; }
+        body.dark .drop-title { color: #9fa8da; }
+        body.dark .cert-count { background: #252545; color: #7986cb; }
+        body.dark .cert-thumb-wrap { border-color: #3d3d60; background: #252545; }
+        body.dark .view-btn { background: #252545; color: #9fa8da; }
+        body.dark .view-btn:hover { background: #3949ab; color: white; }
+        body.dark .field-label { color: #9fa8da; }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+            .page-body { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="spinner-overlay" id="spinner">
+    <div class="spinner"></div>
+</div>
+
+<!-- Lightbox -->
+<div class="cert-modal" id="certModal" onclick="if(event.target===this)closeCertModal()">
+    <button class="modal-close" onclick="closeCertModal()"><i class="fa-solid fa-xmark"></i></button>
+    <img id="modalImg" src="" alt="Certificate" onclick="event.stopPropagation()">
+    <p class="modal-label" id="modalLabel"></p>
+    <a id="modalDl" href="" download class="modal-dl"><i class="fa-solid fa-download"></i> Download</a>
+</div>
+
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo"><h2>APMS</h2></div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a></li>
+            <li><a href="activities.html"><i class="fa-solid fa-calendar-days"></i> Activities</a></li>
+            <li><a href="upload.html" class="active"><i class="fa-solid fa-file-arrow-up"></i> Certificates</a></li>
+            <li><a href="notifications.html"><i class="fa-solid fa-bell"></i> Notifications</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li><a href="help.html"><i class="fa-solid fa-circle-question"></i> Help & Support</a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button id="darkToggle" class="sidebar-dark-btn">
+                <i class="fa-solid fa-moon" id="darkIcon"></i>
+                <span id="darkLabel">Dark Mode</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h1>Certificates</h1>
+            <div class="user-info"><p id="welcomeMsg">Welcome</p></div>
+        </header>
+
+        <div class="page-body">
+
+            <!-- LEFT: Upload form -->
+            <div class="upload-card">
+                <div class="upload-card-title">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    Submit a Certificate
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Select Activity</label>
+                    <div class="select-wrap">
+                        <select class="field-select" id="activitySelect">
+                            <option value="">Loading activities...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Certificate File</label>
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="certFile" accept=".jpg,.jpeg,.png,.pdf">
+                        <div class="drop-icon"><i class="fa-solid fa-file-arrow-up"></i></div>
+                        <div class="drop-title">Drop your file here</div>
+                        <div class="drop-sub">JPG, PNG or PDF · Max 5MB</div>
+                    </div>
+                    <div class="file-chosen" id="fileChosen">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span id="fileName">No file chosen</span>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Remarks <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#bbb;">(optional)</span></label>
+                    <input type="text" class="field-input" id="remarks" placeholder="Any notes for your mentor...">
+                </div>
+
+                <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Certificate
+                </button>
+
+                <div class="upload-msg" id="uploadMsg"></div>
+            </div>
+
+            <!-- RIGHT: Submitted certificates -->
+            <div>
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-folder-open"></i>
+                        My Submitted Certificates
+                    </div>
+                    <span class="cert-count" id="certCount">0 submitted</span>
+                </div>
+                <div id="certsList">
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                        <h3>Loading...</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    const user  = JSON.parse(localStorage.getItem('user'));
+    if (!token || !user) window.location.href = 'login.html';
+    document.getElementById('welcomeMsg').textContent = `Welcome, ${user.s_name}`;
+
+    const API = 'http://localhost:4000';
+    const authHeaders = { 'Authorization': `Bearer ${token}` };
+
+    // ── Dark mode ──
+    const darkToggle = document.getElementById('darkToggle');
+    const darkIcon   = document.getElementById('darkIcon');
+    const darkLabel  = document.getElementById('darkLabel');
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark');
+        darkIcon.className = 'fa-solid fa-sun';
+        darkLabel.textContent = 'Light Mode';
+    }
+    darkToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('darkMode', isDark);
+        darkIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        darkLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    });
+
+    // ── File drop zone ──
+    const dropZone  = document.getElementById('dropZone');
+    const certFile  = document.getElementById('certFile');
+    const fileChosen = document.getElementById('fileChosen');
+    const fileNameEl = document.getElementById('fileName');
+
+    certFile.addEventListener('change', () => updateFileDisplay(certFile.files[0]));
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) {
+            certFile.files = e.dataTransfer.files;
+            updateFileDisplay(e.dataTransfer.files[0]);
+        }
+    });
+
+    function updateFileDisplay(file) {
+        if (!file) return;
+        fileNameEl.textContent = file.name;
+        fileChosen.classList.add('visible');
+    }
+
+    // ── Lightbox ──
+    function openCertModal(url, label) {
+        document.getElementById('modalImg').src = url;
+        document.getElementById('modalLabel').textContent = label;
+        document.getElementById('modalDl').href = url;
+        document.getElementById('certModal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeCertModal() {
+        document.getElementById('certModal').classList.remove('open');
+        document.getElementById('modalImg').src = '';
+        document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCertModal(); });
+
+    // ── Load participations ──
+    async function loadParticipations() {
+        document.getElementById('spinner').style.display = 'flex';
+        try {
+            const res  = await fetch(`${API}/api/participations`, { headers: { ...authHeaders, 'Content-Type': 'application/json' } });
+            const all  = await res.json();
+            const mine = all.filter(p => p.student_id === user.id);
+            const select = document.getElementById('activitySelect');
+            select.innerHTML = '<option value="">Select an activity</option>';
+
+            if (!mine.length) {
+                select.innerHTML = '<option value="">No registered activities found</option>';
+                document.getElementById('spinner').style.display = 'none';
+                return;
+            }
+
+            mine.forEach(p => {
+                const name   = p.Activity?.activity_name ?? `Activity #${p.activity_id}`;
+                const status = p.status;
+                let label = name;
+                if      (status === 'Approved') label = `✅ ${name} (Already Approved)`;
+                else if (status === 'Rejected') label = `❌ ${name} (Rejected — Resubmit)`;
+                else                            label = `⏳ ${name} (Pending Review)`;
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = label;
+                if (status === 'Approved') opt.disabled = true;
+                select.appendChild(opt);
+            });
+            document.getElementById('spinner').style.display = 'none';
+        } catch (err) {
+            console.error(err);
+            document.getElementById('spinner').style.display = 'none';
+        }
+    }
+
+    // ── Load certificates ──
+    async function loadMyCertificates() {
+        try {
+            const res   = await fetch(`${API}/api/certificates/student/${user.id}`, { headers: { ...authHeaders, 'Content-Type': 'application/json' } });
+            const certs = await res.json();
+            const list  = document.getElementById('certsList');
+            document.getElementById('certCount').textContent = `${certs.length} submitted`;
+
+            if (!certs.length) {
+                list.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                    <h3>No certificates yet</h3>
+                    <p>Submit your first certificate using the form.</p>
+                </div>`;
+                return;
+            }
+
+            list.innerHTML = certs.map(c => {
+                const statusClass = c.verification_status.toLowerCase();
+                const uploadDate  = new Date(c.upload_date ?? c.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                const isImage = c.certificate_url && /\.(jpg|jpeg|png|webp)$/i.test(c.certificate_url);
+                const isPDF   = c.certificate_url && /\.pdf$/i.test(c.certificate_url);
+                const fullUrl = c.certificate_url ? `${API}/${c.certificate_url.replace(/\\/g, '/')}` : null;
+                const actName = c.Participation?.Activity?.activity_name ?? 'Unknown Activity';
+                const points  = c.points_awarded ?? 0;
+
+                let thumbHtml = `<div class="cert-thumb-wrap"><i class="fa-solid fa-file cert-pdf-icon" style="color:#9fa8da;font-size:22px;"></i></div>`;
+                if (fullUrl && isImage) {
+                    thumbHtml = `<div class="cert-thumb-wrap"><img src="${fullUrl}" alt="cert" onclick="openCertModal('${fullUrl}','${actName}')"></div>`;
+                } else if (isPDF) {
+                    thumbHtml = `<div class="cert-thumb-wrap"><i class="fa-solid fa-file-pdf pdf-icon"></i></div>`;
+                }
+
+                let viewBtn = '';
+                if (fullUrl) {
+                    viewBtn = isImage
+                        ? `<button class="view-btn" onclick="openCertModal('${fullUrl}','${actName}')" title="View"><i class="fa-solid fa-eye"></i></button>`
+                        : `<a href="${fullUrl}" target="_blank" class="view-btn" title="Open PDF"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>`;
+                }
+
+                return `
+                <div class="cert-card ${statusClass}">
+                    ${thumbHtml}
+                    <div class="cert-meta">
+                        <div class="cert-name">${actName}</div>
+                        <div class="cert-date"><i class="fa-regular fa-calendar"></i> ${uploadDate}</div>
+                    </div>
+                    <div class="cert-right">
+                        ${statusClass === 'approved' ? `<span class="pts-badge">+${points} pts</span>` : ''}
+                        <span class="status-pill ${statusClass}">${c.verification_status}</span>
+                        ${viewBtn}
+                    </div>
+                </div>`;
+            }).join('');
+        } catch (err) {
+            console.error(err);
+            document.getElementById('certsList').innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h3>Could not load certificates</h3>
+                <p>Check your connection and try again.</p>
+            </div>`;
+        }
+    }
+
+    // ── Submit ──
+    async function handleSubmit() {
+        const participationId = document.getElementById('activitySelect').value;
+        const file   = document.getElementById('certFile').files[0];
+        const msgEl  = document.getElementById('uploadMsg');
+        const btn    = document.getElementById('submitBtn');
+
+        msgEl.className = 'upload-msg';
+        msgEl.textContent = '';
+
+        if (!participationId) {
+            msgEl.className = 'upload-msg error';
+            msgEl.textContent = 'Please select an activity first.';
+            return;
+        }
+        if (!file) {
+            msgEl.className = 'upload-msg error';
+            msgEl.textContent = 'Please choose a certificate file to upload.';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
+        document.getElementById('spinner').style.display = 'flex';
+
+        const formData = new FormData();
+        formData.append('certificate', file);
+        formData.append('student_id', user.id);
+        formData.append('participation_id', participationId);
+
+        const remarks = document.getElementById('remarks').value;
+        if (remarks) formData.append('remarks', remarks);
+
+        try {
+            const res  = await fetch(`${API}/api/certificates/upload`, { method: 'POST', headers: authHeaders, body: formData });
+            const data = await res.json();
+            document.getElementById('spinner').style.display = 'none';
+
+            if (!res.ok) {
+                msgEl.className = 'upload-msg error';
+                msgEl.textContent = data.message || 'Upload failed. Please try again.';
+            } else {
+                msgEl.className = 'upload-msg success';
+                msgEl.textContent = '🎉 Certificate submitted! Your mentor will review it shortly.';
+                document.getElementById('activitySelect').value = '';
+                document.getElementById('certFile').value = '';
+                document.getElementById('remarks').value = '';
+                document.getElementById('fileChosen').classList.remove('visible');
+                loadParticipations();
+                loadMyCertificates();
+            }
+        } catch (err) {
+            document.getElementById('spinner').style.display = 'none';
+            msgEl.className = 'upload-msg error';
+            msgEl.textContent = 'Could not connect to server.';
+        }
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Certificate';
+    }
+
+    // ── Notification badge ──
+    (async () => {
+        try {
+            const res = await fetch(`${API}/api/notifications`, { headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` } });
+            const notifications = await res.json();
+            const unread = notifications.filter(n => !n.is_read).length;
+            const bellLink = document.querySelector('a[href="notifications.html"]');
+            if (bellLink && unread > 0) {
+                bellLink.innerHTML = `<i class="fa-solid fa-bell"></i> Notifications <span style="background:#f39c12;color:white;border-radius:50%;padding:2px 7px;font-size:11px;margin-left:6px;">${unread}</span>`;
+            }
+        } catch (err) {}
+    })();
+
+    loadParticipations();
+    loadMyCertificates();
+</script>
+<script src="js/chatbot.js"></script>
+</body>
+</html>

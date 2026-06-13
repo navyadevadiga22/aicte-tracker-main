@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help & Support</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .help-page { padding: 24px; }
+        .help-section-title { font-size: 16px; font-weight: 600; color: #1a237e; margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px; }
+        .policy-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 24px; }
+        body.dark .policy-card { background: #1e1e30; }
+        .policy-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; }
+        .policy-info h3 { font-size: 15px; font-weight: 600; color: #333; margin: 0 0 4px 0; }
+        body.dark .policy-info h3 { color: #e0e0e0; }
+        .policy-info p { font-size: 12px; color: #999; margin: 0; }
+        .policy-actions { display: flex; gap: 10px; }
+        .btn-primary { background: #1a237e; color: white; border: none; padding: 8px 18px; border-radius: 8px; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary:hover { background: #283593; }
+        .btn-outline { background: transparent; color: #1a237e; border: 2px solid #1a237e; padding: 8px 18px; border-radius: 8px; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline:hover { background: #1a237e; color: white; }
+        .pdf-panel { display: none; margin-top: 20px; border-radius: 12px; overflow: hidden; border: 1px solid #e8eaf6; }
+        body.dark .pdf-panel { border-color: #3d3d5c; }
+        .pdf-panel.visible { display: block; }
+        .pdf-panel iframe { width: 100%; height: 520px; border: none; display: block; }
+        .points-table-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 24px; overflow-x: auto; }
+        body.dark .points-table-card { background: #1e1e30; }
+        .points-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .points-table th { background: #1a237e; color: white; padding: 10px 14px; text-align: left; font-weight: 500; }
+        .points-table td { padding: 10px 14px; border-bottom: 1px solid #f0f0f0; color: #444; }
+        body.dark .points-table td { color: #ccc; border-bottom-color: #2d2d44; }
+        .points-table tr:last-child td { border-bottom: none; }
+        .points-table tr:hover td { background: #f8f9ff; }
+        body.dark .points-table tr:hover td { background: #252540; }
+        .cat-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+        .cat-1 { background: #e3f2fd; color: #1565c0; }
+        .cat-2 { background: #e8f5e9; color: #2e7d32; }
+        .cat-3 { background: #fff3e0; color: #e65100; }
+        .cat-4 { background: #fce4ec; color: #880e4f; }
+        .cat-5 { background: #f3e5f5; color: #6a1b9a; }
+        .mentor-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 24px; display: flex; align-items: center; gap: 20px; }
+        body.dark .mentor-card { background: #1e1e30; }
+        .mentor-avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #1a237e, #3949ab); display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; flex-shrink: 0; }
+        .mentor-details h3 { font-size: 16px; font-weight: 600; color: #333; margin: 0 0 4px 0; }
+        body.dark .mentor-details h3 { color: #e0e0e0; }
+        .mentor-details p { font-size: 13px; color: #777; margin: 2px 0; }
+        .mentor-contact-links { display: flex; gap: 10px; margin-top: 12px; }
+        .contact-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; }
+        .contact-email { background: #e8eaf6; color: #1a237e; }
+        .contact-email:hover { background: #1a237e; color: white; }
+        .faq-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); margin-bottom: 24px; }
+        body.dark .faq-card { background: #1e1e30; }
+        .faq-item { border-bottom: 1px solid #f0f0f0; padding: 14px 0; }
+        body.dark .faq-item { border-bottom-color: #2d2d44; }
+        .faq-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .faq-question { font-size: 14px; font-weight: 600; color: #1a237e; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+        body.dark .faq-question { color: #7986cb; }
+        .faq-answer { font-size: 13px; color: #666; margin-top: 8px; display: none; line-height: 1.6; }
+        body.dark .faq-answer { color: #aaa; }
+        .faq-answer.open { display: block; }
+        .faq-chevron { transition: transform 0.2s; font-size: 12px; }
+        .faq-chevron.open { transform: rotate(180deg); }
+        .quick-links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+        .quick-link-card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; cursor: pointer; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; display: block; }
+        body.dark .quick-link-card { background: #1e1e30; }
+        .quick-link-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.12); }
+        .quick-link-card .icon { font-size: 28px; margin-bottom: 8px; }
+        .quick-link-card p { font-size: 13px; font-weight: 500; color: #333; margin: 0; }
+        body.dark .quick-link-card p { color: #e0e0e0; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="spinner-overlay" id="spinner"><div class="spinner"></div></div>
+
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo"><h2>APMS</h2></div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a></li>
+            <li><a href="activities.html"><i class="fa-solid fa-calendar-days"></i> Activities</a></li>
+            <li><a href="upload.html"><i class="fa-solid fa-file-arrow-up"></i> Certificates</a></li>
+            <li><a href="notifications.html"><i class="fa-solid fa-bell"></i> Notifications</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li><a href="help.html" class="active"><i class="fa-solid fa-circle-question"></i> Help & Support</a></li>
+        </ul>
+        <div class="sidebar-bottom">
+            <button id="darkToggle" class="sidebar-dark-btn">
+                <i class="fa-solid fa-moon" id="darkIcon"></i>
+                <span id="darkLabel">Dark Mode</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h1>Help & Support</h1>
+            <div class="user-info"><p id="welcomeMsg">Welcome</p></div>
+        </header>
+
+        <div class="help-page">
+
+            <div class="help-section-title">⚡ Quick Actions</div>
+            <div class="quick-links-grid">
+                <a href="activities.html" class="quick-link-card"><div class="icon">🎯</div><p>Browse Activities</p></a>
+                <a href="upload.html" class="quick-link-card"><div class="icon">📤</div><p>Upload Certificate</p></a>
+                <a href="progress.html" class="quick-link-card"><div class="icon">📊</div><p>View My Progress</p></a>
+            </div>
+
+            <div class="two-col">
+                <div>
+                    <div class="help-section-title">👨‍🏫 Your Mentor</div>
+                    <div class="mentor-card" id="mentorCard">
+                        <div class="mentor-avatar">👨‍🏫</div>
+                        <div class="mentor-details">
+                            <h3 id="mentorName">Loading...</h3>
+                            <p id="mentorDept">--</p>
+                            <p id="mentorEmail">--</p>
+                            <p id="mentorPhone">--</p>
+                            <div class="mentor-contact-links">
+                                <a id="mentorEmailLink" href="#" class="contact-link contact-email">
+                                    <i class="fa-solid fa-envelope"></i> Send Email
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="help-section-title">🎓 Points Requirement</div>
+                    <div class="policy-card" style="padding:20px;">
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div style="background:#e8f5e9;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;">
+                                <div><p style="font-size:13px;font-weight:600;color:#2e7d32;margin:0;">Regular Students</p><p style="font-size:12px;color:#666;margin:4px 0 0 0;">B.E./B.Tech (4 years)</p></div>
+                                <span style="font-size:28px;font-weight:700;color:#2e7d32;">100</span>
+                            </div>
+                            <div style="background:#fff8e1;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;">
+                                <div><p style="font-size:13px;font-weight:600;color:#f57c00;margin:0;">Lateral Entry</p><p style="font-size:12px;color:#666;margin:4px 0 0 0;">Direct 2nd year students</p></div>
+                                <span style="font-size:28px;font-weight:700;color:#f57c00;">75</span>
+                            </div>
+                            <div style="background:#e3f2fd;border-radius:10px;padding:14px;">
+                                <p style="font-size:12px;color:#1565c0;margin:0;">💡 Aim for <strong>12–15 points per semester</strong> to stay on track!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section-title">📋 Activity Categories & Points</div>
+            <div class="points-table-card">
+                <table class="points-table">
+                    <thead><tr><th>#</th><th>Category</th><th>Examples</th><th>Points (Participant)</th><th>Points (Organizer)</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td><span class="cat-badge cat-1">Societal & Community</span></td><td>Blood donation, NGO volunteering, tree plantation, teaching at schools</td><td>10 per activity</td><td>20 per activity</td></tr>
+                        <tr><td>2</td><td><span class="cat-badge cat-2">Technical & Innovation</span></td><td>Hackathons, internships, patents, publishing papers, startups</td><td>10 per activity</td><td>20 per activity</td></tr>
+                        <tr><td>3</td><td><span class="cat-badge cat-3">Leadership & Professional</span></td><td>Club positions, NCC/NSS, NPTEL courses, certifications, IEEE membership</td><td>5 per activity</td><td>10 per activity</td></tr>
+                        <tr><td>4</td><td><span class="cat-badge cat-4">Sports, Arts & Wellness</span></td><td>VTU sports, cultural events, yoga workshops, green initiatives</td><td>5 per activity</td><td>10 per activity</td></tr>
+                        <tr><td>5</td><td><span class="cat-badge cat-5">Special/National Initiatives</span></td><td>NISP, entrepreneurship activities, other approved activities</td><td>5 per activity</td><td>10 per activity</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="help-section-title">📄 Official Policy Document</div>
+            <div class="policy-card">
+                <div class="policy-header">
+                    <div class="policy-info">
+                        <h3>AICTE Activity Points Policy — SJEC</h3>
+                        <p>St Joseph Engineering College, Mangaluru · Rev 1 · 7 pages</p>
+                    </div>
+                    <div class="policy-actions">
+                        <button class="btn-outline" onclick="togglePDF()"><i class="fa-solid fa-eye" id="pdfBtnIcon"></i><span id="pdfBtnText">View PDF</span></button>
+                        <button class="btn-primary" onclick="downloadPDF()"><i class="fa-solid fa-download"></i> Download</button>
+                    </div>
+                </div>
+                <div class="pdf-panel" id="pdfPanel">
+                    <iframe id="pdfIframe" src="" title="AICTE Policy Document"></iframe>
+                </div>
+            </div>
+
+            <div class="help-section-title">❓ Frequently Asked Questions</div>
+            <div class="faq-card">
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">How many activity points do I need to graduate?<i class="fa-solid fa-chevron-down faq-chevron"></i></div>
+                    <div class="faq-answer">Regular B.E./B.Tech students (4-year program) need <strong>100 points</strong>. Lateral entry students (direct 2nd year) need <strong>75 points</strong>. These points are mandatory for degree award but do not affect your SGPA/CGPA.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">What proof do I need to submit for an activity?<i class="fa-solid fa-chevron-down faq-chevron"></i></div>
+                    <div class="faq-answer">Acceptable evidence includes: certificates of participation with organizer's seal, official letters from organizations (for internships/NGO work), geo-tagged photographs, a self-attested report (~250 words) countersigned by your Faculty Mentor, or screenshots of course completion.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">Within how many days must I submit proof after an activity?<i class="fa-solid fa-chevron-down faq-chevron"></i></div>
+                    <div class="faq-answer">You must submit all documents to your assigned Faculty Mentor within <strong>30 days</strong> of completing the activity. Late submissions may not be accepted.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">How many points should I earn per semester?<i class="fa-solid fa-chevron-down faq-chevron"></i></div>
+                    <div class="faq-answer">The college recommends earning <strong>12–15 points per semester</strong> to stay on track and avoid last-minute stress. Don't wait until your final year!</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">What happens if I don't complete the required points?<i class="fa-solid fa-chevron-down faq-chevron"></i></div>
+                    <div class="faq-answer">Students who fail to earn the mandatory points by end of 6th semester will be placed on a <strong>"watch list"</strong> and given special counseling. Failure to complete 100/75 points by the stipulated deadline will result in <strong>withholding of the B.E./B.Tech degree</strong>, as per AICTE norms.</div>
+                </div>
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFAQ(this)">Can I earn extra points by organizing events?<i class="fa-solid fa-chevron-down faq-chevron"></i></div>
+                    <div class="faq-answer">Yes! Organizers earn <strong>double the points</strong> compared to participants. For example, organizing a hackathon earns 20 points, while participating earns 10 points.</div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!token || !user) window.location.href = 'login.html';
+    document.getElementById('welcomeMsg').textContent = `Welcome, ${user.s_name}`;
+
+    const API = 'http://localhost:4000';
+    const authHeaders = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+    const PDF_PATH = 'AICTE_Policy.pdf';
+
+    function togglePDF() {
+        const panel = document.getElementById('pdfPanel');
+        const btnText = document.getElementById('pdfBtnText');
+        const btnIcon = document.getElementById('pdfBtnIcon');
+        const iframe = document.getElementById('pdfIframe');
+        panel.classList.toggle('visible');
+        const v = panel.classList.contains('visible');
+        if (v && !iframe.src.includes('AICTE_Policy')) iframe.src = PDF_PATH;
+        btnText.textContent = v ? 'Hide PDF' : 'View PDF';
+        btnIcon.className = v ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    }
+
+    function downloadPDF() {
+        const a = document.createElement('a');
+        a.href = PDF_PATH; a.download = 'AICTE_Activity_Points_Policy_SJEC.pdf';
+        document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    function toggleFAQ(el) {
+        el.nextElementSibling.classList.toggle('open');
+        el.querySelector('.faq-chevron').classList.toggle('open');
+    }
+
+    const darkToggle = document.getElementById('darkToggle');
+    const darkIcon = document.getElementById('darkIcon');
+    const darkLabel = document.getElementById('darkLabel');
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark');
+        darkIcon.className = 'fa-solid fa-sun';
+        darkLabel.textContent = 'Light Mode';
+    }
+    darkToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('darkMode', isDark);
+        darkIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        darkLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    });
+
+    async function loadMentorDetails() {
+        document.getElementById('spinner').style.display = 'flex';
+        try {
+            const res = await fetch(`${API}/api/students/${user.id}`, { headers: authHeaders });
+            const data = await res.json();
+            const mentor = data.Mentor;
+            if (mentor) {
+                document.getElementById('mentorName').textContent = mentor.m_name ?? '--';
+                document.getElementById('mentorDept').textContent = `Department: ${mentor.department ?? '--'}`;
+                document.getElementById('mentorEmail').textContent = `✉ ${mentor.email ?? '--'}`;
+                document.getElementById('mentorPhone').textContent = `📞 ${mentor.ph_no ?? '--'}`;
+                document.getElementById('mentorEmailLink').href = `mailto:${mentor.email}`;
+            }
+        } catch (err) { console.error(err); }
+        document.getElementById('spinner').style.display = 'none';
+    }
+
+    (async () => {
+        try {
+            const res = await fetch(`${API}/api/notifications`, { headers: authHeaders });
+            const notifs = await res.json();
+            const unread = notifs.filter(n => !n.is_read).length;
+            const bell = document.querySelector('a[href="notifications.html"]');
+            if (bell && unread > 0) bell.innerHTML = `<i class="fa-solid fa-bell"></i> Notifications <span style="background:#f39c12;color:white;border-radius:50%;padding:2px 7px;font-size:11px;margin-left:6px;">${unread}</span>`;
+        } catch(e) {}
+    })();
+
+    loadMentorDetails();
+</script>
+
+<script src="js/chatbot.js"></script>
+</body>
+</html>

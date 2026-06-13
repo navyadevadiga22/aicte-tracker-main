@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APMS — Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+<!-- Floating particles -->
+<div class="particles" id="particles"></div>
+
+<div class="login-container">
+
+    <!-- LEFT PANEL -->
+    <div class="login-left">
+        <div class="brand">
+            <div class="brand-logo">
+                <div class="logo-icon"><i class="fa-solid fa-star" style="color:white"></i></div>
+                <span>APMS</span>
+            </div>
+            <div class="brand-tagline">
+                <h2>Activity Points<br>Made Simple.</h2>
+                <p>Track your AICTE activity points, submit certificates, and stay on top of your graduation requirements — all in one place.</p>
+            </div>
+        </div>
+        <div class="stats-row">
+            <div class="stat-pill">
+                <span class="num">100</span>
+                <span class="lbl">Points Required</span>
+            </div>
+            <div class="stat-pill">
+                <span class="num">4</span>
+                <span class="lbl">Year Journey</span>
+            </div>
+            <div class="stat-pill">
+                <span class="num">∞</span>
+                <span class="lbl">Opportunities</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="login-box">
+        <h2>Welcome back 👋</h2>
+        <p>Sign in to your account to continue</p>
+
+        <form id="loginForm">
+
+            <p class="role-label">I am a</p>
+            <div class="input-group">
+                <i class="fa-solid fa-user-tag"></i>
+                <select id="roleSelect">
+                    <option value="">Select your role</option>
+                    <option value="student">Student</option>
+                    <option value="mentor">Mentor</option>
+                    <option value="organizer">Organizer</option>
+                </select>
+            </div>
+
+            <!-- Student fields -->
+            <div id="studentFields" style="display:none;">
+                <div class="input-group">
+                    <i class="fa-solid fa-id-card"></i>
+                    <input type="text" id="usnInput" placeholder="Enter USN (e.g. 4SO24CS073)">
+                </div>
+            </div>
+
+            <!-- Mentor / Organizer fields -->
+            <div id="staffFields" style="display:none; display:flex; flex-direction:column; gap:14px;">
+                <div class="input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="emailInput" placeholder="Enter Email">
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-phone"></i>
+                    <input type="text" id="phoneInput" placeholder="Enter Phone Number">
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div id="passwordField" style="display:none;">
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="passwordInput" placeholder="Enter Password">
+                </div>
+            </div>
+
+            <button type="submit" id="loginBtn" style="display:none;">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+            </button>
+
+        </form>
+
+        <p class="login-footer">Activity Points Management System &copy; 2025</p>
+    </div>
+</div>
+
+<script>
+// Generate floating particles
+const particleContainer = document.getElementById('particles');
+for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.width = p.style.height = (Math.random() * 4 + 2) + 'px';
+    p.style.animationDuration = (Math.random() * 12 + 8) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.opacity = Math.random() * 0.6 + 0.1;
+    particleContainer.appendChild(p);
+}
+
+const roleSelect = document.getElementById('roleSelect');
+const basePath = window.location.pathname.replace('login.html', '');
+
+roleSelect.addEventListener('change', () => {
+    const role = roleSelect.value;
+    const studentFields = document.getElementById('studentFields');
+    const staffFields   = document.getElementById('staffFields');
+    const passwordField = document.getElementById('passwordField');
+    const loginBtn      = document.getElementById('loginBtn');
+
+    studentFields.style.display = 'none';
+    staffFields.style.display   = 'none';
+    passwordField.style.display = 'none';
+    loginBtn.style.display      = 'none';
+
+    if (role === 'student') {
+        studentFields.style.display = 'block';
+        passwordField.style.display = 'block';
+        loginBtn.style.display      = 'block';
+    } else if (role === 'mentor' || role === 'organizer') {
+        staffFields.style.display   = 'flex';
+        passwordField.style.display = 'block';
+        loginBtn.style.display      = 'block';
+    }
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const role     = document.getElementById('roleSelect').value;
+    const password = document.getElementById('passwordInput').value.trim();
+    const btn      = document.getElementById('loginBtn');
+
+    if (!role)     { alert('Please select a role'); return; }
+    if (!password) { alert('Please enter your password'); return; }
+
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in…';
+    btn.disabled = true;
+
+    let endpoint = '', body = {};
+
+    if (role === 'student') {
+        const usn = document.getElementById('usnInput').value.trim();
+        if (!usn) { alert('Please enter your USN'); btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In'; btn.disabled=false; return; }
+        endpoint = 'http://localhost:4000/api/auth/student/login';
+        body = { usn, password };
+    } else if (role === 'mentor') {
+        const email = document.getElementById('emailInput').value.trim();
+        const phone = document.getElementById('phoneInput').value.trim();
+        if (!email || !phone) { alert('Please enter email and phone'); btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In'; btn.disabled=false; return; }
+        endpoint = 'http://localhost:4000/api/auth/mentor/login';
+        body = { email, ph_no: phone, password };
+    } else if (role === 'organizer') {
+        const email = document.getElementById('emailInput').value.trim();
+        const phone = document.getElementById('phoneInput').value.trim();
+        if (!email || !phone) { alert('Please enter email and phone'); btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In'; btn.disabled=false; return; }
+        endpoint = 'http://localhost:4000/api/auth/organizer/login';
+        body = { email, ph_no: phone, password };
+    }
+
+    try {
+        const res  = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const data = await res.json();
+
+        if (!res.ok) { alert(data.message || 'Login failed'); btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In'; btn.disabled=false; return; }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('role', role);
+
+        if (role === 'student') {
+            localStorage.setItem('user', JSON.stringify(data.student));
+            window.location.href = basePath + 'dashboard.html';
+        } else if (role === 'mentor') {
+            localStorage.setItem('user', JSON.stringify(data.mentor));
+            window.location.href = basePath + 'mentor-dashboard.html';
+        } else {
+            localStorage.setItem('user', JSON.stringify(data.organizer));
+            window.location.href = basePath + 'organizer-dashboard.html';
+        }
+    } catch (err) {
+        alert('Could not connect to server. Is the backend running?');
+        btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In';
+        btn.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

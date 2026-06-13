@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <style>
+        .graduation-banner {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(26,35,126,0.3);
+        }
+        .graduation-banner.completed {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            box-shadow: 0 4px 15px rgba(27,94,32,0.3);
+        }
+        .graduation-left h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 6px 0;
+        }
+        .graduation-left p {
+            font-size: 13px;
+            opacity: 0.85;
+            margin: 0;
+        }
+        .graduation-right {
+            text-align: center;
+        }
+        .points-needed {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1;
+            margin: 0;
+        }
+        .points-needed-label {
+            font-size: 12px;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+        .graduation-icon {
+            font-size: 48px;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="spinner-overlay" id="spinner">
+    <div class="spinner"></div>
+</div>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo"><h2>APMS</h2></div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html" class="active"><i class="fa-solid fa-table-columns"></i> Dashboard</a></li>
+            <li><a href="activities.html"><i class="fa-solid fa-calendar-days"></i> Activities</a></li>
+            <li><a href="upload.html"><i class="fa-solid fa-file-arrow-up"></i> Certificates</a></li>
+            <li><a href="notifications.html"><i class="fa-solid fa-bell"></i> Notifications</a></li>
+            <li><a href="profile.html"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li><a href="help.html"><i class="fa-solid fa-circle-question"></i> Help & Support</a></li>
+        </ul>
+
+        <div class="sidebar-bottom">
+            <button id="darkToggle" class="sidebar-dark-btn">
+                <i class="fa-solid fa-moon" id="darkIcon"></i>
+                <span id="darkLabel">Dark Mode</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <h1>Student Dashboard</h1>
+            <div class="user-info">
+                <p>Welcome</p>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <section class="dashboard-content">
+
+            <!-- GRADUATION BANNER -->
+            <div class="graduation-banner" id="graduationBanner">
+                <div class="graduation-left">
+                    <h2 id="graduationTitle">Points Needed to Graduate</h2>
+                    <p id="graduationMsg">Keep going! You're making great progress.</p>
+                </div>
+                <div class="graduation-right">
+                    <p class="points-needed" id="pointsNeeded">--</p>
+                    <p class="points-needed-label" id="pointsNeededLabel">points to go</p>
+                </div>
+            </div>
+
+            <!-- CARDS -->
+            <div class="cards-container">
+                <div class="card">
+                    <h3>Total Points</h3>
+                    <p>0</p>
+                </div>
+                <div class="card">
+                    <h3>Required Points</h3>
+                    <p>100</p>
+                </div>
+                <div class="card">
+                    <h3>Approved Activities</h3>
+                    <p>0</p>
+                </div>
+                <div class="card">
+                    <h3>Pending Approvals</h3>
+                    <p>0</p>
+                </div>
+            </div>
+
+            <!-- PROGRESS -->
+            <div class="progress-section">
+                <div class="progress-header">
+                    <h2>AICTE Points Progress</h2>
+                    <span>0 / 100 Points</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- RECENT ACTIVITIES -->
+            <div class="activities-section">
+                <div class="section-header">
+                    <h2>Recent Activities</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Activity</th>
+                            <th>Category</th>
+                            <th>Points</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="4">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="actions-container">
+                    <button onclick="window.location.href='upload.html'">
+                        <i class="fa-solid fa-file-arrow-up"></i> Upload Certificate
+                    </button>
+                    <button onclick="window.location.href='activities.html'">
+                        <i class="fa-solid fa-calendar-days"></i> Register Activity
+                    </button>
+                    <button onclick="window.location.href='progress.html'">
+                        <i class="fa-solid fa-chart-line"></i> View Progress
+                    </button>
+                    <button onclick="window.location.href='notifications.html'">
+                        <i class="fa-solid fa-bell"></i> Notifications
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    // Dark mode persistence
+    const darkToggle = document.getElementById('darkToggle');
+    const darkIcon = document.getElementById('darkIcon');
+    const darkLabel = document.getElementById('darkLabel');
+
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark');
+        darkIcon.className = 'fa-solid fa-sun';
+        darkLabel.textContent = 'Light Mode';
+    }
+
+    darkToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+
+        const isDark = document.body.classList.contains('dark');
+
+        localStorage.setItem('darkMode', isDark);
+
+        darkIcon.className = isDark
+            ? 'fa-solid fa-sun'
+            : 'fa-solid fa-moon';
+
+        darkLabel.textContent = isDark
+            ? 'Light Mode'
+            : 'Dark Mode';
+    });
+</script>
+
+<script src="js/dashboard.js"></script>
+<script src="js/chatbot.js"></script>
+</body>
+</html>

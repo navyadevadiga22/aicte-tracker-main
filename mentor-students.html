@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Students — APMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        /* ── Search bar ── */
+        .search-bar { display:flex; gap:12px; margin-bottom:16px; align-items:center; flex-wrap:wrap; }
+        .search-bar input { flex:1; min-width:180px; padding:10px 16px; border:1px solid #ddd; border-radius:9px; font-family:'Poppins',sans-serif; font-size:13px; outline:none; }
+        .search-bar input:focus { border-color:#1a237e; }
+        .search-bar select { padding:10px 14px; border:1px solid #ddd; border-radius:9px; font-family:'Poppins',sans-serif; font-size:13px; outline:none; cursor:pointer; background:white; }
+        .students-count { font-size:13px; color:#777; margin-bottom:12px; }
+
+        /* ── Table ── */
+        .students-table { width:100%; border-collapse:collapse; background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.07); }
+        .students-table th { background:#1a237e; color:white; padding:13px 16px; text-align:left; font-size:12px; font-weight:500; text-transform:uppercase; letter-spacing:0.04em; }
+        .students-table td { padding:13px 16px; font-size:13px; color:#444; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+        .students-table tr:last-child td { border-bottom:none; }
+        .students-table tbody tr { cursor:pointer; transition:background 0.15s; }
+        .students-table tbody tr:hover td { background:#f0f4ff; }
+        .points-badge { padding:4px 10px; border-radius:20px; font-weight:600; font-size:12px; }
+        .points-badge.high { background:#e8f5e9; color:#2e7d32; }
+        .points-badge.medium { background:#fff8e1; color:#f57f17; }
+        .points-badge.low { background:#ffebee; color:#c62828; }
+        .status-done { color:#2e7d32; font-weight:600; font-size:12px; }
+        .status-progress { color:#f57f17; font-weight:600; font-size:12px; }
+        .progress-mini { width:80px; height:6px; background:#e8eaf6; border-radius:4px; overflow:hidden; display:inline-block; vertical-align:middle; margin-left:8px; }
+        .progress-mini-fill { height:100%; border-radius:4px; }
+        .view-btn { background:#e8f0fe; color:#1a237e; border:none; padding:6px 12px; border-radius:7px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:12px; font-weight:500; display:inline-flex; align-items:center; gap:5px; transition:background 0.15s; }
+        .view-btn:hover { background:#c5d3f7; }
+        .logout-btn { background:#e74c3c; color:white; border:none; padding:8px 18px; border-radius:8px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:13px; }
+
+        /* ── Drawer overlay ── */
+        .drawer-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:8000; backdrop-filter:blur(2px); }
+        .drawer-overlay.open { display:block; }
+
+        /* ── Drawer panel ── */
+        .drawer { position:fixed; top:0; right:-700px; width:680px; max-width:96vw; height:100vh; background:white; z-index:8001; box-shadow:-8px 0 40px rgba(0,0,0,0.18); display:flex; flex-direction:column; transition:right 0.35s cubic-bezier(0.4,0,0.2,1); overflow:hidden; }
+        .drawer.open { right:0; }
+
+        /* ── Drawer header ── */
+        .drawer-header { padding:24px 28px 20px; border-bottom:1px solid #f0f0f0; display:flex; align-items:center; gap:16px; flex-shrink:0; }
+        .drawer-avatar { width:52px; height:52px; background:#e8f0fe; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:#1a237e; flex-shrink:0; }
+        .drawer-student-info { flex:1; }
+        .drawer-student-info h2 { font-size:17px; font-weight:600; color:#1a237e; margin:0 0 3px; }
+        .drawer-student-info p { font-size:13px; color:#888; margin:0; }
+        .drawer-close { background:none; border:none; font-size:22px; color:#aaa; cursor:pointer; padding:4px 8px; border-radius:8px; transition:all 0.15s; line-height:1; }
+        .drawer-close:hover { background:#f5f5f5; color:#555; }
+
+        /* ── Drawer summary strip ── */
+        .drawer-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+        .summary-item { padding:16px 20px; text-align:center; border-right:1px solid #f0f0f0; }
+        .summary-item:last-child { border-right:none; }
+        .summary-item h3 { font-size:22px; font-weight:700; color:#1a237e; margin:0; }
+        .summary-item p { font-size:11px; color:#999; margin:3px 0 0; }
+
+        /* ── Drawer progress bar ── */
+        .drawer-progress { padding:16px 28px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+        .drawer-progress-label { display:flex; justify-content:space-between; font-size:12px; color:#888; margin-bottom:6px; }
+        .drawer-progress-bar { height:8px; background:#eee; border-radius:4px; overflow:hidden; }
+        .drawer-progress-fill { height:100%; border-radius:4px; transition:width 0.6s ease; }
+
+        /* ── Drawer tabs ── */
+        .drawer-tabs { display:flex; gap:0; border-bottom:1px solid #f0f0f0; flex-shrink:0; padding:0 28px; }
+        .drawer-tab { padding:13px 18px; font-size:13px; font-weight:500; color:#999; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all 0.15s; white-space:nowrap; display:flex; align-items:center; gap:6px; }
+        .drawer-tab:hover { color:#1a237e; }
+        .drawer-tab.active { color:#1a237e; border-bottom-color:#1a237e; }
+        .tab-count { background:#e8f0fe; color:#1a237e; border-radius:10px; padding:1px 7px; font-size:11px; font-weight:600; }
+
+        /* ── Drawer body ── */
+        .drawer-body { flex:1; overflow-y:auto; padding:24px 28px; }
+        .drawer-loading { text-align:center; padding:40px; color:#aaa; font-size:14px; }
+
+        /* ── Activity row ── */
+        .activity-row { display:flex; align-items:flex-start; gap:14px; padding:14px 0; border-bottom:1px solid #f5f5f5; }
+        .activity-row:last-child { border-bottom:none; }
+        .activity-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; margin-top:2px; }
+        .activity-icon.approved { background:#e8f5e9; color:#2e7d32; }
+        .activity-icon.pending { background:#fff8e1; color:#f57f17; }
+        .activity-icon.rejected { background:#fdecea; color:#c62828; }
+        .activity-details { flex:1; }
+        .activity-name { font-size:14px; font-weight:500; color:#1a237e; margin:0 0 4px; }
+        .activity-meta { font-size:12px; color:#aaa; display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+        .activity-pts { font-size:14px; font-weight:700; color:#1a237e; white-space:nowrap; }
+        .activity-status { font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; white-space:nowrap; }
+        .ast-approved { background:#e8f5e9; color:#2e7d32; }
+        .ast-pending { background:#fff8e1; color:#f57f17; }
+        .ast-rejected { background:#fdecea; color:#c62828; }
+        .cat-chip { display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:600; background:#e8f0fe; color:#1565c0; }
+
+        /* ── Info cards ── */
+        .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+        .info-card { background:#f8f9ff; border-radius:10px; padding:14px 16px; }
+        .info-card label { font-size:11px; color:#aaa; font-weight:500; text-transform:uppercase; letter-spacing:0.04em; }
+        .info-card p { font-size:14px; color:#333; font-weight:500; margin:4px 0 0; }
+
+        /* ── Category breakdown ── */
+        .cat-breakdown { display:flex; flex-direction:column; gap:10px; }
+        .cat-row { display:flex; align-items:center; gap:10px; }
+        .cat-label { font-size:13px; color:#555; width:180px; flex-shrink:0; }
+        .cat-bar-bg { flex:1; height:8px; background:#eee; border-radius:4px; overflow:hidden; }
+        .cat-bar-fill { height:100%; border-radius:4px; background:#1a237e; }
+        .cat-pts { font-size:13px; font-weight:600; color:#1a237e; width:50px; text-align:right; flex-shrink:0; }
+
+        /* ── Empty state ── */
+        .drawer-empty { text-align:center; padding:40px 20px; }
+        .drawer-empty i { font-size:40px; color:#e0e0e0; display:block; margin-bottom:12px; }
+        .drawer-empty p { font-size:13px; color:#bbb; }
+
+        /* ── Sidebar ── */
+        .sidebar { display:flex; flex-direction:column; height:100vh; }
+        .sidebar-bottom { padding:16px 20px; border-top:1px solid rgba(255,255,255,0.1); margin-top:auto; }
+        .sidebar-dark-btn { width:100%; background:rgba(255,255,255,0.08); color:white; border:none; padding:10px 16px; border-radius:10px; cursor:pointer; font-family:'Poppins',sans-serif; font-size:13px; display:flex; align-items:center; gap:10px; transition:background 0.2s; }
+        .sidebar-dark-btn:hover { background:rgba(255,255,255,0.15); }
+
+        /* ── Dark mode ── */
+        body.dark .students-table { background:#1e1e30 !important; }
+        body.dark .students-table td { color:#ccc !important; border-bottom-color:#2d2d44 !important; }
+        body.dark .students-table tbody tr:hover td { background:#252540 !important; }
+        body.dark .search-bar input, body.dark .search-bar select { background:#252540 !important; color:#e0e0e0 !important; border-color:#3d3d5c !important; }
+        body.dark .drawer { background:#12122a !important; }
+        body.dark .drawer-header { border-color:#2d2d44 !important; }
+        body.dark .drawer-student-info h2 { color:#7986cb !important; }
+        body.dark .drawer-student-info p,
+        body.dark .summary-item p { color:#888 !important; }
+        body.dark .drawer-summary,
+        body.dark .summary-item { border-color:#2d2d44 !important; }
+        body.dark .summary-item h3 { color:#7986cb !important; }
+        body.dark .drawer-progress { border-color:#2d2d44 !important; }
+        body.dark .drawer-progress-bar { background:#2d2d44 !important; }
+        body.dark .drawer-tabs { border-color:#2d2d44 !important; }
+        body.dark .drawer-tab { color:#666 !important; }
+        body.dark .drawer-tab.active { color:#7986cb !important; border-bottom-color:#7986cb !important; }
+        body.dark .drawer-body { background:#12122a !important; }
+        body.dark .activity-row { border-color:#2d2d44 !important; }
+        body.dark .activity-name { color:#7986cb !important; }
+        body.dark .activity-meta { color:#666 !important; }
+        body.dark .activity-pts { color:#7986cb !important; }
+        body.dark .info-card { background:#1e1e30 !important; }
+        body.dark .info-card p { color:#ccc !important; }
+        body.dark .cat-bar-bg { background:#2d2d44 !important; }
+        body.dark .cat-label { color:#aaa !important; }
+        body.dark .cat-pts { color:#7986cb !important; }
+    </style>
+</head>
+<body>
+
+<div class="spinner-overlay" id="spinner"><div class="spinner"></div></div>
+
+<!-- Logout Modal -->
+<div class="logout-modal" id="logoutModal">
+    <div class="logout-modal-box">
+        <h3>👋 Leaving so soon?</h3>
+        <p>Are you sure you want to logout?</p>
+        <div class="logout-actions">
+            <button class="logout-cancel-btn" id="cancelLogout">Cancel</button>
+            <button class="logout-confirm-btn" id="confirmLogout">Yes, Logout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Drawer overlay -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<!-- Student Report Card Drawer -->
+<div class="drawer" id="studentDrawer">
+    <div class="drawer-header">
+        <div class="drawer-avatar" id="drawerAvatar">—</div>
+        <div class="drawer-student-info">
+            <h2 id="drawerName">Student Name</h2>
+            <p id="drawerMeta">USN · Branch · Semester</p>
+        </div>
+        <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-summary">
+        <div class="summary-item"><h3 id="dTotalPoints">0</h3><p>Total Points</p></div>
+        <div class="summary-item"><h3 id="dRequired">100</h3><p>Required</p></div>
+        <div class="summary-item"><h3 id="dApproved">0</h3><p>Approved</p></div>
+        <div class="summary-item"><h3 id="dPending">0</h3><p>Pending</p></div>
+    </div>
+    <div class="drawer-progress">
+        <div class="drawer-progress-label">
+            <span>AICTE Points Progress</span>
+            <span id="dProgressLabel">0 / 100</span>
+        </div>
+        <div class="drawer-progress-bar">
+            <div class="drawer-progress-fill" id="dProgressFill" style="width:0%;background:#1a237e;"></div>
+        </div>
+    </div>
+    <div class="drawer-tabs">
+        <div class="drawer-tab active" onclick="switchTab('activities')" id="tab-activities">
+            <i class="fa-solid fa-list-check"></i> Activities
+            <span class="tab-count" id="tabCountActivities">0</span>
+        </div>
+        <div class="drawer-tab" onclick="switchTab('breakdown')" id="tab-breakdown">
+            <i class="fa-solid fa-chart-pie"></i> Breakdown
+        </div>
+        <div class="drawer-tab" onclick="switchTab('profile')" id="tab-profile">
+            <i class="fa-solid fa-id-card"></i> Profile
+        </div>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+        <div class="drawer-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div>
+    </div>
+</div>
+
+<!-- Main layout -->
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo"><h2>APMS</h2></div>
+        <ul class="nav-links">
+            <li><a href="mentor-dashboard.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a></li>
+            <li><a href="mentor-students.html" class="active"><i class="fa-solid fa-users"></i> My Students</a></li>
+        </ul>
+<div class="sidebar-bottom">
+
+    <button id="darkToggle" class="sidebar-dark-btn">
+        <i class="fa-solid fa-moon" id="darkIcon"></i>
+        <span id="darkLabel">Dark Mode</span>
+    </button>
+
+    <button class="logout-btn" id="logoutBtn">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        Logout
+    </button>
+
+</div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <h1>My Students</h1>
+            <div class="user-info"><p id="welcomeMsg">Welcome</p></div>
+        </header>
+
+        <div style="padding:20px;">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search by name or USN...">
+                <select id="statusFilter">
+                    <option value="all">All Students</option>
+                    <option value="completed">Completed ✅</option>
+                    <option value="progress">In Progress</option>
+                </select>
+                <select id="semFilter">
+                    <option value="all">All Semesters</option>
+                    <option value="1">Sem 1</option><option value="2">Sem 2</option>
+                    <option value="3">Sem 3</option><option value="4">Sem 4</option>
+                    <option value="5">Sem 5</option><option value="6">Sem 6</option>
+                    <option value="7">Sem 7</option><option value="8">Sem 8</option>
+                </select>
+            </div>
+            <div class="students-count" id="studentsCount"></div>
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>USN</th>
+                        <th>Branch</th>
+                        <th>Semester</th>
+                        <th>Points</th>
+                        <th>Status</th>
+                        <th>Report Card</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsBody">
+                    <tr><td colspan="8" style="text-align:center;color:#999;padding:40px;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user'));
+    const role = localStorage.getItem('role');
+    if (!token || !user || role !== 'mentor') window.location.href = 'login.html';
+    document.getElementById('welcomeMsg').textContent = `Welcome, ${user.m_name}`;
+
+    const API = 'http://localhost:4000';
+    const authHeaders = { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}` };
+
+    let allStudents = [];
+    let drawerStudent = null;
+    let drawerParticipations = [];
+
+    // ── Dark mode ──
+    const darkToggle = document.getElementById('darkToggle');
+    const darkIcon = document.getElementById('darkIcon');
+    const darkLabel = document.getElementById('darkLabel');
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark');
+        darkIcon.className = 'fa-solid fa-sun';
+        darkLabel.textContent = 'Light Mode';
+    }
+    darkToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('darkMode', isDark);
+        darkIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        darkLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    });
+
+    // ── Load students ──
+    async function loadStudents() {
+        document.getElementById('spinner').style.display = 'flex';
+        try {
+            const res = await fetch(`${API}/api/students`, { headers: authHeaders });
+            const all = await res.json();
+            allStudents = all.filter(s => s.mentor_id === user.id);
+            renderStudents(allStudents);
+        } catch(e) { console.error(e); }
+        document.getElementById('spinner').style.display = 'none';
+    }
+
+    function renderStudents(list) {
+        const tbody = document.getElementById('studentsBody');
+        document.getElementById('studentsCount').textContent =
+            `Showing ${list.length} student${list.length !== 1 ? 's' : ''}`;
+
+        if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#999;padding:40px;">No students found</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = list.map((s, i) => {
+            const pts = s.total_points ?? 0;
+            const pct = Math.min((pts / 100) * 100, 100);
+            const level = pts >= 100 ? 'high' : pts >= 50 ? 'medium' : 'low';
+            const fillColors = { high:'#2e7d32', medium:'#f57f17', low:'#e74c3c' };
+            const status = pts >= 100
+                ? `<span class="status-done">Completed ✅</span>`
+                : `<span class="status-progress">In Progress</span>`;
+            return `<tr onclick="openDrawer(${s.id})">
+                <td style="color:#aaa;font-size:12px;">${i+1}</td>
+                <td><strong style="color:#1a237e;">${s.s_name}</strong></td>
+                <td style="font-size:12px;color:#666;">${s.usn}</td>
+                <td style="font-size:12px;color:#666;">${s.Branch?.b_name || '—'}</td>
+                <td style="font-size:12px;">Sem ${s.semester}</td>
+                <td>
+                    <span class="points-badge ${level}">${pts} / 100</span>
+                    <div class="progress-mini">
+                        <div class="progress-mini-fill" style="width:${pct}%;background:${fillColors[level]};"></div>
+                    </div>
+                </td>
+                <td>${status}</td>
+                <td>
+                    <button class="view-btn" onclick="event.stopPropagation(); openDrawer(${s.id})">
+                        <i class="fa-solid fa-address-card"></i> View
+                    </button>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    // ── Filters ──
+    function applyFilters() {
+        const q = document.getElementById('searchInput').value.toLowerCase();
+        const status = document.getElementById('statusFilter').value;
+        const sem = document.getElementById('semFilter').value;
+        renderStudents(allStudents.filter(s => {
+            const mQ = s.s_name.toLowerCase().includes(q) || s.usn.toLowerCase().includes(q);
+            const mS = status === 'all'
+                || (status === 'completed' && s.total_points >= 100)
+                || (status === 'progress' && s.total_points < 100);
+            const mSem = sem === 'all' || String(s.semester) === sem;
+            return mQ && mS && mSem;
+        }));
+    }
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    document.getElementById('statusFilter').addEventListener('change', applyFilters);
+    document.getElementById('semFilter').addEventListener('change', applyFilters);
+
+    // ── Drawer ──
+    async function openDrawer(studentId) {
+        drawerStudent = allStudents.find(s => s.id === studentId);
+        if (!drawerStudent) return;
+
+        const s = drawerStudent;
+        const initials = s.s_name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+        document.getElementById('drawerAvatar').textContent = initials;
+        document.getElementById('drawerName').textContent = s.s_name;
+        document.getElementById('drawerMeta').textContent =
+            `${s.usn} · ${s.Branch?.b_name || 'N/A'} · Sem ${s.semester}`;
+
+        const pts = s.total_points ?? 0;
+        const pct = Math.min((pts / 100) * 100, 100);
+        const fillColor = pts >= 100 ? '#2e7d32' : pts >= 50 ? '#f57f17' : '#e74c3c';
+        document.getElementById('dTotalPoints').textContent = pts;
+        document.getElementById('dProgressLabel').textContent = `${pts} / 100`;
+        document.getElementById('dProgressFill').style.width = pct + '%';
+        document.getElementById('dProgressFill').style.background = fillColor;
+
+        document.getElementById('drawerBody').innerHTML =
+            `<div class="drawer-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading activities...</div>`;
+
+        document.getElementById('drawerOverlay').classList.add('open');
+        document.getElementById('studentDrawer').classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        // Reset tabs
+        document.querySelectorAll('.drawer-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-activities').classList.add('active');
+
+        try {
+            const res = await fetch(`${API}/api/participations/student/${studentId}`, { headers: authHeaders });
+            drawerParticipations = await res.json();
+        } catch(e) { drawerParticipations = []; }
+
+        document.getElementById('dApproved').textContent = drawerParticipations.filter(p => p.status === 'Approved').length;
+        document.getElementById('dPending').textContent = drawerParticipations.filter(p => p.status === 'Pending').length;
+        document.getElementById('tabCountActivities').textContent = drawerParticipations.length;
+
+        renderTab('activities');
+    }
+
+    function closeDrawer() {
+        document.getElementById('drawerOverlay').classList.remove('open');
+        document.getElementById('studentDrawer').classList.remove('open');
+        document.body.style.overflow = '';
+        drawerStudent = null;
+        drawerParticipations = [];
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+    // ── Tabs ──
+    function switchTab(tab) {
+        document.querySelectorAll('.drawer-tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(`tab-${tab}`).classList.add('active');
+        renderTab(tab);
+    }
+
+    function renderTab(tab) {
+        if (tab === 'activities') renderActivitiesTab();
+        else if (tab === 'breakdown') renderBreakdownTab();
+        else if (tab === 'profile') renderProfileTab();
+    }
+
+    function renderActivitiesTab() {
+        const body = document.getElementById('drawerBody');
+        if (drawerParticipations.length === 0) {
+            body.innerHTML = `<div class="drawer-empty">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <p>No activities registered yet.</p>
+            </div>`;
+            return;
+        }
+        const iconMap = { Approved:'fa-circle-check', Pending:'fa-clock', Rejected:'fa-circle-xmark' };
+        const statusCls = { Approved:'approved', Pending:'pending', Rejected:'rejected' };
+        const badgeCls = { Approved:'ast-approved', Pending:'ast-pending', Rejected:'ast-rejected' };
+
+        body.innerHTML = drawerParticipations.map(p => {
+            const actName = p.Activity?.activity_name || 'Unknown Activity';
+            const catName = p.Activity?.ActivityCategory?.category_name || 'N/A';
+            const pts = p.points_earned ?? p.Activity?.points ?? 0;
+            const date = p.participation_date
+                ? new Date(p.participation_date).toLocaleDateString('en-IN') : '—';
+            const st = p.status || 'Pending';
+            return `<div class="activity-row">
+                <div class="activity-icon ${statusCls[st]}">
+                    <i class="fa-solid ${iconMap[st]}"></i>
+                </div>
+                <div class="activity-details">
+                    <p class="activity-name">${actName}</p>
+                    <div class="activity-meta">
+                        <span class="cat-chip">${catName}</span>
+                        <span><i class="fa-regular fa-calendar" style="margin-right:3px;"></i>${date}</span>
+                    </div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
+                    <span class="activity-pts">+${pts} pts</span>
+                    <span class="activity-status ${badgeCls[st]}">${st}</span>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function renderBreakdownTab() {
+        const body = document.getElementById('drawerBody');
+        if (drawerParticipations.length === 0) {
+            body.innerHTML = `<div class="drawer-empty"><i class="fa-solid fa-chart-pie"></i><p>No data to show yet.</p></div>`;
+            return;
+        }
+        const catMap = {};
+        drawerParticipations.forEach(p => {
+            const cat = p.Activity?.ActivityCategory?.category_name || 'Uncategorised';
+            catMap[cat] = (catMap[cat] || 0) + (p.status === 'Approved' ? (p.points_earned ?? 0) : 0);
+        });
+        const total = Math.max(Object.values(catMap).reduce((a,b) => a+b, 0), 1);
+        const palette = ['#1a237e','#2e7d32','#e65100','#ad1457','#6a1b9a','#00695c'];
+        const entries = Object.entries(catMap).sort((a,b) => b[1]-a[1]);
+        const approved = drawerParticipations.filter(p => p.status === 'Approved').length;
+        const pending = drawerParticipations.filter(p => p.status === 'Pending').length;
+        const rejected = drawerParticipations.filter(p => p.status === 'Rejected').length;
+
+        body.innerHTML = `
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;">
+                <div style="background:#e8f5e9;border-radius:10px;padding:14px;text-align:center;">
+                    <div style="font-size:22px;font-weight:700;color:#2e7d32;">${approved}</div>
+                    <div style="font-size:11px;color:#555;margin-top:3px;">Approved</div>
+                </div>
+                <div style="background:#fff8e1;border-radius:10px;padding:14px;text-align:center;">
+                    <div style="font-size:22px;font-weight:700;color:#f57f17;">${pending}</div>
+                    <div style="font-size:11px;color:#555;margin-top:3px;">Pending</div>
+                </div>
+                <div style="background:#fdecea;border-radius:10px;padding:14px;text-align:center;">
+                    <div style="font-size:22px;font-weight:700;color:#c62828;">${rejected}</div>
+                    <div style="font-size:11px;color:#555;margin-top:3px;">Rejected</div>
+                </div>
+            </div>
+            <div style="font-size:13px;font-weight:600;color:#1a237e;margin-bottom:14px;">Points by Category</div>
+            <div class="cat-breakdown">
+                ${entries.map(([cat, pts], i) => `
+                    <div class="cat-row">
+                        <div class="cat-label">${cat}</div>
+                        <div class="cat-bar-bg">
+                            <div class="cat-bar-fill" style="width:${Math.round((pts/total)*100)}%;background:${palette[i%palette.length]};"></div>
+                        </div>
+                        <div class="cat-pts">${pts} pts</div>
+                    </div>`).join('')}
+            </div>`;
+    }
+
+    function renderProfileTab() {
+        const s = drawerStudent;
+        document.getElementById('drawerBody').innerHTML = `
+            <div class="info-grid">
+                <div class="info-card"><label>Full Name</label><p>${s.s_name}</p></div>
+                <div class="info-card"><label>USN</label><p>${s.usn}</p></div>
+                <div class="info-card"><label>Email</label><p>${s.email}</p></div>
+                <div class="info-card"><label>Phone</label><p>${s.ph_no || '—'}</p></div>
+                <div class="info-card"><label>Branch</label><p>${s.Branch?.b_name || '—'}</p></div>
+                <div class="info-card"><label>Semester</label><p>Sem ${s.semester}</p></div>
+                <div class="info-card"><label>Section</label><p>${s.section || '—'}</p></div>
+                <div class="info-card"><label>Total Points</label><p style="color:#1a237e;font-weight:700;">${s.total_points ?? 0} / 100</p></div>
+            </div>`;
+    }
+
+    // ── Logout ──
+    document.getElementById('logoutBtn').addEventListener('click', () => document.getElementById('logoutModal').classList.add('open'));
+    document.getElementById('cancelLogout').addEventListener('click', () => document.getElementById('logoutModal').classList.remove('open'));
+    document.getElementById('confirmLogout').addEventListener('click', () => { localStorage.clear(); window.location.href = 'login.html'; });
+
+    loadStudents();
+</script>
+</body>
+</html>
